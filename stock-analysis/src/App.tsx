@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import { StockAnalysis } from './features/stock-analysis';
+
 import { PortfolioAnalysis } from './features/portfolio-analysis';
 import { Portfolio } from './features/portfolio';
 import SoldShares from './components/SoldShares';

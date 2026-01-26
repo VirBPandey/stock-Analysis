@@ -75,15 +75,25 @@ export const usePortfolio = () => {
   }, [fetchPortfolio, fetchStocks]);
 
   // Group portfolio entries into stock positions when portfolio changes
+  // Also merge in stock data to populate stock names and details
   useEffect(() => {
     console.log('Portfolio state changed:', portfolio);
+    console.log('Available stocks:', stocks);
+    
     if (portfolio && Array.isArray(portfolio)) {
-      const positions = groupPortfolioByStock(portfolio);
+      // First, enrich portfolio entries with stock data
+      const enrichedPortfolio = portfolio.map(entry => ({
+        ...entry,
+        stock: entry.stock || stocks.find(s => s.id === entry.stockId)
+      }));
+      
+      const positions = groupPortfolioByStock(enrichedPortfolio);
+      console.log('Grouped positions:', positions);
       setStockPositions(positions);
     } else {
       setStockPositions([]);
     }
-  }, [portfolio, groupPortfolioByStock]);
+  }, [portfolio, stocks]);
 
   // Initial data fetch
   useEffect(() => {
