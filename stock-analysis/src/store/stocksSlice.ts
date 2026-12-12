@@ -1,7 +1,22 @@
+/**
+ * Redux Slice for Stocks Management
+ * 
+ * Handles state for:
+ * - Fetching stocks list
+ * - Creating new stocks
+ * - Updating existing stocks
+ * - Deleting stocks
+ * - Managing UI state (loading, errors)
+ */
+
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Stock } from '../types';
 import { stocksApi } from '../services/api';
+import { parseApiError } from '../utils/errors';
 
+/**
+ * Redux state shape for stocks feature
+ */
 interface StocksState {
   stocks: Stock[];
   loading: boolean;
@@ -16,7 +31,12 @@ const initialState: StocksState = {
   selectedStock: null,
 };
 
-// Async Thunks
+// ============= Async Thunks =============
+// These handle API calls and return payloads or errors
+
+/**
+ * Fetch all stocks from API
+ */
 export const fetchStocks = createAsyncThunk(
   'stocks/fetchStocks',
   async (_, { rejectWithValue }) => {
@@ -24,11 +44,16 @@ export const fetchStocks = createAsyncThunk(
       const response = await stocksApi.getAll();
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch stocks');
+      const appError = parseApiError(error);
+      return rejectWithValue(appError.toUserMessage());
     }
   }
 );
 
+/**
+ * Create a new stock
+ * @param stockData - Stock data without id
+ */
 export const createStock = createAsyncThunk(
   'stocks/createStock',
   async (stockData: Omit<Stock, 'id'>, { rejectWithValue }) => {
@@ -36,11 +61,17 @@ export const createStock = createAsyncThunk(
       const response = await stocksApi.create(stockData);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to create stock');
+      const appError = parseApiError(error);
+      return rejectWithValue(appError.toUserMessage());
     }
   }
 );
 
+/**
+ * Update an existing stock
+ * @param id - Stock ID
+ * @param data - Updated stock data
+ */
 export const updateStock = createAsyncThunk(
   'stocks/updateStock',
   async ({ id, data }: { id: number; data: Stock }, { rejectWithValue }) => {
@@ -48,11 +79,16 @@ export const updateStock = createAsyncThunk(
       const response = await stocksApi.update(id, data);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update stock');
+      const appError = parseApiError(error);
+      return rejectWithValue(appError.toUserMessage());
     }
   }
 );
 
+/**
+ * Delete a stock
+ * @param id - Stock ID to delete
+ */
 export const deleteStock = createAsyncThunk(
   'stocks/deleteStock',
   async (id: number, { rejectWithValue }) => {
@@ -60,7 +96,8 @@ export const deleteStock = createAsyncThunk(
       await stocksApi.delete(id);
       return id;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to delete stock');
+      const appError = parseApiError(error);
+      return rejectWithValue(appError.toUserMessage());
     }
   }
 );
@@ -69,72 +106,83 @@ const stocksSlice = createSlice({
   name: 'stocks',
   initialState,
   reducers: {
+    /**
+     * Set the currently selected stock
+     */
     setSelectedStock: (state, action: PayloadAction<Stock | null>) => {
       state.selectedStock = action.payload;
     },
+
+    /**
+     * Clear error message
+     */
     clearError: (state) => {
       state.error = null;
     },
   },
   extraReducers: (builder) => {
-    // Fetch Stocks
-    builder.addCase(fetchStocks.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    });
-    builder.addCase(fetchStocks.fulfilled, (state, action) => {
-      state.loading = false;
-      state.stocks = action.payload;
-    });
-    builder.addCase(fetchStocks.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.payload as string;
-    });
+    // ============= Fetch Stocks =============
+    builder
+      .addCase(fetchStocks.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchStocks.fulfilled, (state, action) => {
+        state.loading = false;
+        state.stocks = action.payload;
+      })
+      .addCase(fetchStocks.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      });
 
-    // Create Stock
-    builder.addCase(createStock.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    });
-    builder.addCase(createStock.fulfilled, (state, action) => {
-      state.loading = false;
-      state.stocks.push(action.payload);
-    });
-    builder.addCase(createStock.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.payload as string;
-    });
+    // ============= Create Stock =============
+    builder
+      .addCase(createStock.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(createStock.fulfilled, (state, action) => {
+        state.loading = false;
+        state.stocks.push(action.payload);
+      })
+      .addCase(createStock.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      });
 
-    // Update Stock
-    builder.addCase(updateStock.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    });
-    builder.addCase(updateStock.fulfilled, (state, action) => {
-      state.loading = false;
-      const index = state.stocks.findIndex(stock => stock.id === action.payload.id);
-      if (index !== -1) {
-        state.stocks[index] = action.payload;
-      }
-    });
-    builder.addCase(updateStock.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.payload as string;
-    });
+    // ============= Update Stock =============
+    builder
+      .addCase(updateStock.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateStock.fulfilled, (state, action) => {
+        state.loading = false;
+        const index = state.stocks.findIndex(stock => stock.id === action.payload.id);
+        if (index !== -1) {
+          state.stocks[index] = action.payload;
+        }
+      })
+      .addCase(updateStock.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      });
 
-    // Delete Stock
-    builder.addCase(deleteStock.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    });
-    builder.addCase(deleteStock.fulfilled, (state, action) => {
-      state.loading = false;
-      state.stocks = state.stocks.filter(stock => stock.id !== action.payload);
-    });
-    builder.addCase(deleteStock.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.payload as string;
-    });
+    // ============= Delete Stock =============
+    builder
+      .addCase(deleteStock.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(deleteStock.fulfilled, (state, action) => {
+        state.loading = false;
+        state.stocks = state.stocks.filter(stock => stock.id !== action.payload);
+      })
+      .addCase(deleteStock.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      });
   },
 });
 

@@ -22,6 +22,8 @@ api.interceptors.request.use((config) => {
 // Auth API calls
 export const authApi = {
   login: (username: string, password: string) => api.post('/auth/login', { username, password }),
+  mockEntraLogin: (username: string, password: string) =>
+    api.post('/auth/mock-entra/token', { username, password }),
 };
 
 // Stock API calls

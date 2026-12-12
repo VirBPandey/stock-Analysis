@@ -88,9 +88,7 @@ export interface SoldShare {
 
 export interface ProfitLossReport {
   totalProfitLoss: number;
-  totalProfitableShares: number;
-  totalLossShares: number;
-  totalProfit: number;
-  totalLoss: number;
-  soldShares: SoldShare[];
+  profitableTrades: number;
+  lossTrades: number;
+  totalTrades: number;
 }

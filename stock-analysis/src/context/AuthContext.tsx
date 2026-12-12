@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { api } from '../services/api';
+import { mockEntra } from '../services/mockEntra';
 
 interface User {
   id: number;
@@ -42,12 +42,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const login = async (username: string, password: string): Promise<User> => {
     try {
-      const response = await api.post('/auth/login', { username, password });
-      const data = response.data;
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
-      setUser(data.user);
-      return data.user;
+      const session = await mockEntra.signIn(username, password);
+      localStorage.setItem('token', session.accessToken);
+      localStorage.setItem('user', JSON.stringify(session.user));
+      setUser(session.user);
+      return session.user;
     } catch (error: any) {
       throw new Error(error.response?.data?.message || 'Login failed');
     }

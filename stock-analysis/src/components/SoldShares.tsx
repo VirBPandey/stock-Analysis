@@ -105,21 +105,17 @@ const SoldShares: React.FC = () => {
               <h4>Total P&L</h4>
               <p>₹{profitLossReport.totalProfitLoss.toFixed(2)}</p>
             </div>
-            <div className="summary-card profit">
-              <h4>Total Profit</h4>
-              <p>₹{profitLossReport.totalProfit.toFixed(2)}</p>
-            </div>
-            <div className="summary-card loss">
-              <h4>Total Loss</h4>
-              <p>₹{profitLossReport.totalLoss.toFixed(2)}</p>
+            <div className="summary-card">
+              <h4>Profitable Trades</h4>
+              <p>{profitLossReport.profitableTrades}</p>
             </div>
             <div className="summary-card">
-              <h4>Profitable Shares</h4>
-              <p>{profitLossReport.totalProfitableShares}</p>
+              <h4>Loss Trades</h4>
+              <p>{profitLossReport.lossTrades}</p>
             </div>
             <div className="summary-card">
-              <h4>Loss Shares</h4>
-              <p>{profitLossReport.totalLossShares}</p>
+              <h4>Total Trades</h4>
+              <p>{profitLossReport.totalTrades}</p>
             </div>
           </div>
         </div>

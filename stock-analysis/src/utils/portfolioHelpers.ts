@@ -31,7 +31,7 @@ export const usePositionSectorGroups = (positions: StockPosition[]) => {
  * Calculate portfolio investment metrics
  */
 export const calculatePortfolioMetrics = (stockPositions: StockPosition[]) => {
-  debugger;
+  
   const totalInvestment = stockPositions.reduce(
     (sum, pos) => sum + (pos.totalInvestment || 0), 
     0
