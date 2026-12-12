@@ -27,7 +27,7 @@ const Login: React.FC = () => {
 
   return (
     <div className="login-container">
-      <h2>Login</h2>
+      <h2>Mock Entra Login</h2>
       <form onSubmit={handleSubmit}>
         <div>
           <label>Username:</label>
@@ -50,7 +50,7 @@ const Login: React.FC = () => {
         {error && <p style={{ color: 'red' }}>{error}</p>}
         <button type="submit">Login</button>
       </form>
-      <p>Demo users: user/password (role: user), admin/admin (role: admin)</p>
+      <p>Mock Entra demo users: user/password (role: user), admin/admin (role: admin)</p>
     </div>
   );
 };

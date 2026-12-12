@@ -58,8 +58,7 @@ export const useStockFilters = (stocks: Stock[]): UseStockFiltersReturn => {
   );
 
   // Memoized filtered stocks
-  const filteredStocks = useMemo(() => {
-    debugger;
+  const filteredStocks = useMemo(() => {    
     return stocks.filter(stock => {
       // Search filter
       const matchesSearch = 

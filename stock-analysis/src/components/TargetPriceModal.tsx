@@ -36,8 +36,7 @@ const TargetPriceModal: React.FC<TargetPriceModalProps> = ({
   const [loading, setLoading] = useState(false);
 
   // Update modal fields when selectedStock changes
-  useEffect(() => {
-    debugger;
+  useEffect(() => {    
     if (selectedStock && isOpen) {
       const position = stockPositions.find(p => p.stockId === selectedStock.stockId);
       setModalTargetPrice(position?.targetPrice ? position.targetPrice.toString() : '');
