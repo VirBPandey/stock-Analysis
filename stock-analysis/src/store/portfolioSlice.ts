@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { PortfolioEntry, SoldShare, ProfitLossReport } from '../types';
-import { portfolioApi, soldSharesApi } from '../services/api';
+import { portfolioApi } from '../services/portfolio';
+import { soldSharesApi } from '../services/soldShares';
 
 interface PortfolioState {
   portfolioEntries: PortfolioEntry[];

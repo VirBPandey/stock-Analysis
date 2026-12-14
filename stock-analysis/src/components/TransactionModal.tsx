@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Stock, StockPosition, Transaction } from '../types';
-import { portfolioApi } from '../services/api';
+import { portfolioApi } from '../services/portfolio';
 
 interface TransactionModalProps {
   isOpen: boolean;

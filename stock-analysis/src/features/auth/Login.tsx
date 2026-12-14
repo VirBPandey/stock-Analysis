@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from './AuthContext';
 
 const Login: React.FC = () => {
   const [username, setUsername] = useState('');
@@ -9,19 +9,28 @@ const Login: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError('');
+
     try {
       const user = await login(username, password);
-      setError('');
-      // Navigate based on role
-      if (user.role === 'admin') {
-        navigate('/portfolio');
-      } else {
-        navigate('/stocks');
-      }
-    } catch (err) {
-      setError((err as Error).message);
+      navigate(user.role === 'admin' ? '/portfolio' : '/stocks');
+    } catch (loginError) {
+      const responseData = (loginError as {
+        response?: {
+          data?: {
+            error_description?: string;
+            message?: string;
+          };
+        };
+      }).response?.data;
+
+      setError(
+        responseData?.error_description ||
+          responseData?.message ||
+          'Login failed'
+      );
     }
   };
 
@@ -34,7 +43,7 @@ const Login: React.FC = () => {
           <input
             type="text"
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={(event) => setUsername(event.target.value)}
             required
           />
         </div>
@@ -43,14 +52,17 @@ const Login: React.FC = () => {
           <input
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(event) => setPassword(event.target.value)}
             required
           />
         </div>
         {error && <p style={{ color: 'red' }}>{error}</p>}
         <button type="submit">Login</button>
       </form>
-      <p>Mock Entra demo users: user/password (role: user), admin/admin (role: admin)</p>
+      <p>
+        Mock Entra demo users: user/password (role: user), admin/admin
+        (role: admin)
+      </p>
     </div>
   );
 };

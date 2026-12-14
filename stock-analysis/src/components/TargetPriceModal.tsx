@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { StockPosition } from '../types';
-import { portfolioApi } from '../services/api';
+import { portfolioApi } from '../services/portfolio';
 
 // Utility function for consistent date formatting
 const formatDate = (dateString: string | null | undefined): string => {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Stock } from '../../types';
-import { stocksApi } from '../../services/api';
+import { stocksApi } from '../../services/stocks';
 import usePortfolio from '../../hooks/usePortfolio';
 import { useStockModal } from '../../hooks/useModalManagement';
 import { useStockSectorGroups } from '../../utils/portfolioHelpers';

@@ -1,4 +1,4 @@
- export { default as StockAnalysis } from './StockAnalysis.refactored';
+export { default as StockAnalysis } from './StockAnalysis';
 export { default as StockAnalysisHeader } from './StockAnalysisHeader';
 export { default as StockFilters } from './StockFilters';
 export { default as StockTable } from './StockTable';

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { PortfolioEntry, Stock, StockPosition } from '../types';
-import { portfolioApi, stocksApi } from '../services/api';
+import { portfolioApi } from '../services/portfolio';
+import { stocksApi } from '../services/stocks';
 import { groupPortfolioByStock } from '../utils/portfolioUtils';
 import { confirmAction, showError, CONFIRM_MESSAGES } from '../utils/uiUtils';
 
