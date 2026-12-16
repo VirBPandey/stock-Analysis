@@ -1,5 +1,10 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { PortfolioEntry, SoldShare, ProfitLossReport } from '../types';
+import {
+  PortfolioEntry,
+  PortfolioType,
+  SoldShare,
+  ProfitLossReport,
+} from '../types';
 import { portfolioApi } from '../services/portfolio';
 import { soldSharesApi } from '../services/soldShares';
 
@@ -72,9 +77,27 @@ export const updatePortfolioEntry = createAsyncThunk(
 
 export const updateStockTarget = createAsyncThunk(
   'portfolio/updateStockTarget',
-  async ({ stockId, targetPrice, targetDate }: { stockId: number; targetPrice: number; targetDate: string }, { rejectWithValue }) => {
+  async (
+    {
+      stockId,
+      targetPrice,
+      targetDate,
+      portfolioType,
+    }: {
+      stockId: number;
+      targetPrice: number;
+      targetDate: string;
+      portfolioType: PortfolioType;
+    },
+    { rejectWithValue }
+  ) => {
     try {
-      const response = await portfolioApi.updateStockTarget(stockId, targetPrice, targetDate);
+      const response = await portfolioApi.updateStockTarget(
+        stockId,
+        targetPrice,
+        targetDate,
+        portfolioType
+      );
       return response.data;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to update stock target');

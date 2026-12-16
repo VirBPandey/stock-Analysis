@@ -10,6 +10,7 @@ import { fetchStocks } from '../../store/stocksSlice';
 import { useStockFilters } from '../../hooks/useStockFilters';
 import { useStockActions } from '../../hooks/useStockActions';
 import { useMultipleClickOutside } from './useClickOutside';
+import CurrentPriceModal from '../../components/CurrentPriceModal';
 
 const StockAnalysis: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -41,6 +42,10 @@ const StockAnalysis: React.FC = () => {
     handleCloseModal,
     handleStockSaved,
     handleDelete,
+    priceStock,
+    handleOpenPriceModal,
+    handleClosePriceModal,
+    handlePriceSaved,
   } = useStockActions();
 
   // ============= Dropdown State =============
@@ -126,6 +131,7 @@ const StockAnalysis: React.FC = () => {
             onSortToggle={() => setSortAsc(!sortAsc)}
             onRowClick={handleEditStock}
             onDelete={handleDelete}
+            onPriceUpdate={handleOpenPriceModal}
           />
         )}
       </div>
@@ -137,6 +143,12 @@ const StockAnalysis: React.FC = () => {
         onClose={handleCloseModal}
         onStockSaved={handleStockSaved}
         availableSectors={availableSectorNames}
+      />
+
+      <CurrentPriceModal
+        stock={priceStock}
+        onClose={handleClosePriceModal}
+        onSaved={handlePriceSaved}
       />
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Stock } from '../../types';
+import { PortfolioType } from '../../types';
 import { stocksApi } from '../../services/stocks';
 import usePortfolio from '../../hooks/usePortfolio';
 import { useStockModal } from '../../hooks/useModalManagement';
@@ -23,12 +23,15 @@ const PortfolioAnalysis: React.FC = () => {
   const [selectedSectors, setSelectedSectors] = useState<string[]>([]);
   const [showMultiSelectDropdown, setShowMultiSelectDropdown] = useState(false);
   const [sortAsc, setSortAsc] = useState(true);
+  const [portfolioType, setPortfolioType] =
+    useState<PortfolioType>('long_term');
   
   // Modal management
   const { isModalOpen, editingStock, openModal, closeModal } = useStockModal();
 
   // Get portfolio data
-  const { stockPositions, stocks, refreshData } = usePortfolio();
+  const { stockPositions, stocks, refreshData } =
+    usePortfolio(portfolioType);
 
   // Derived data using custom hooks
   const portfolioStocks = usePortfolioStocks(stocks, stockPositions);
@@ -72,6 +75,20 @@ const PortfolioAnalysis: React.FC = () => {
 
   return (
     <div className="portfolio-analysis">
+      <div className="portfolio-type-tabs">
+        <button
+          className={portfolioType === 'long_term' ? 'active' : ''}
+          onClick={() => setPortfolioType('long_term')}
+        >
+          Long-term analysis
+        </button>
+        <button
+          className={portfolioType === 'short_term' ? 'active' : ''}
+          onClick={() => setPortfolioType('short_term')}
+        >
+          Short-term analysis
+        </button>
+      </div>
       <div className="analysis-header-compact">
         <PortfolioHeader
           filteredCount={filteredStocks.length}

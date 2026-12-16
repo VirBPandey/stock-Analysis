@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StockPosition } from '../types';
+import { PortfolioType, StockPosition } from '../types';
 import { portfolioApi } from '../services/portfolio';
 
 // Utility function for consistent date formatting
@@ -22,6 +22,7 @@ interface TargetPriceModalProps {
   selectedStock: {stockId: number, stockName: string} | null;
   stockPositions: StockPosition[];
   onTargetUpdated: () => void;
+  portfolioType: PortfolioType;
 }
 
 const TargetPriceModal: React.FC<TargetPriceModalProps> = ({
@@ -29,7 +30,8 @@ const TargetPriceModal: React.FC<TargetPriceModalProps> = ({
   onClose,
   selectedStock,
   stockPositions,
-  onTargetUpdated
+  onTargetUpdated,
+  portfolioType
 }) => {
   const [modalTargetPrice, setModalTargetPrice] = useState('');
   const [modalTargetDate, setModalTargetDate] = useState('');
@@ -77,7 +79,12 @@ const TargetPriceModal: React.FC<TargetPriceModalProps> = ({
     try {
       setLoading(true);
       const targetPrice = parseFloat(modalTargetPrice);
-      await portfolioApi.updateStockTarget(selectedStock.stockId, targetPrice, modalTargetDate);
+      await portfolioApi.updateStockTarget(
+        selectedStock.stockId,
+        targetPrice,
+        modalTargetDate,
+        portfolioType
+      );
       
       alert(`Target price of ₹${targetPrice} set successfully for ${selectedStock.stockName}!`);
       
