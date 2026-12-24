@@ -11,7 +11,7 @@
 
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Stock } from '../types';
-import { stocksApi } from '../services/api';
+import { stocksApi } from '../services/stocks';
 import { parseApiError } from '../utils/errors';
 
 /**

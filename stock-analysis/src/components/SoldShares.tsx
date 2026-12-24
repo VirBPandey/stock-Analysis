@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { SoldShare, Stock, ProfitLossReport } from '../types';
-import { soldSharesApi, stocksApi } from '../services/api';
+import { soldSharesApi } from '../services/soldShares';
+import { stocksApi } from '../services/stocks';
 import { formatDate } from '../utils/stockUtils';
 import { confirmAction, showError, CONFIRM_MESSAGES } from '../utils/uiUtils';
 import Loading from './common/Loading';

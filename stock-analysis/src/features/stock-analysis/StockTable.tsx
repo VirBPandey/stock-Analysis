@@ -8,6 +8,7 @@ interface StockTableProps {
   onSortToggle: () => void;
   onRowClick: (stock: Stock) => void;
   onDelete: (id: number) => void;
+  onPriceUpdate: (stock: Stock) => void;
 }
 
 const StockTable: React.FC<StockTableProps> = ({
@@ -15,7 +16,8 @@ const StockTable: React.FC<StockTableProps> = ({
   sortAsc,
   onSortToggle,
   onRowClick,
-  onDelete
+  onDelete,
+  onPriceUpdate
 }) => {
   return (
     <>
@@ -54,6 +56,7 @@ const StockTable: React.FC<StockTableProps> = ({
                 stock={stock}
                 onRowClick={onRowClick}
                 onDelete={onDelete}
+                onPriceUpdate={onPriceUpdate}
               />
             ))}
           </tbody>

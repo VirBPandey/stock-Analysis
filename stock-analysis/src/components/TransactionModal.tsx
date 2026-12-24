@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Stock, StockPosition, Transaction } from '../types';
-import { portfolioApi } from '../services/api';
+import {
+  PortfolioType,
+  Stock,
+  StockPosition,
+  Transaction,
+} from '../types';
+import { portfolioApi } from '../services/portfolio';
 
 interface TransactionModalProps {
   isOpen: boolean;
@@ -10,6 +15,7 @@ interface TransactionModalProps {
   onTransactionAdded: () => void;
   initialType?: 'buy' | 'sell';
   initialStockId?: number;
+  initialPortfolioType?: PortfolioType;
 }
 
 const TransactionModal: React.FC<TransactionModalProps> = ({
@@ -19,7 +25,8 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
   stockPositions,
   onTransactionAdded,
   initialType = 'buy',
-  initialStockId = 0
+  initialStockId = 0,
+  initialPortfolioType = 'long_term',
 }) => {
   const [transaction, setTransaction] = useState<Omit<Transaction, 'id'>>({
     stockId: 0,
@@ -27,6 +34,8 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
     price: 0,
     date: new Date().toISOString().split('T')[0], // Today's date as default
     type: 'buy',
+    portfolioType: initialPortfolioType,
+    expectedReturnPercentage: 0,
   });
   const [loading, setLoading] = useState(false);
 
@@ -39,9 +48,11 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
         price: 0,
         date: new Date().toISOString().split('T')[0],
         type: initialType,
+        portfolioType: initialPortfolioType,
+        expectedReturnPercentage: 0,
       });
     }
-  }, [isOpen, initialType, initialStockId]);
+  }, [isOpen, initialType, initialStockId, initialPortfolioType]);
 
   // Handle ESC key to close modal
   useEffect(() => {
@@ -85,6 +96,11 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
         date: transaction.date,
         purchaseDate: transaction.date, // API compatibility
         type: transaction.type,
+        portfolioType: transaction.portfolioType,
+        expectedReturnPercentage:
+          transaction.portfolioType === 'short_term'
+            ? transaction.expectedReturnPercentage
+            : 0,
         targetPrice: 0,
         targetDate: new Date().toISOString().split('T')[0],
       };
@@ -153,6 +169,24 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
         
         <div className="modal-body">
           <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label htmlFor="portfolio-type">Portfolio *</label>
+              <select
+                id="portfolio-type"
+                value={transaction.portfolioType}
+                onChange={(e) =>
+                  handleInputChange(
+                    'portfolioType',
+                    e.target.value as PortfolioType
+                  )
+                }
+                disabled={loading}
+              >
+                <option value="long_term">Long-term portfolio</option>
+                <option value="short_term">Short-term portfolio</option>
+              </select>
+            </div>
+
             <div className="transaction-type-switcher">
               <button
                 type="button"
@@ -171,6 +205,35 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
                 📉 Sell
               </button>
             </div>
+
+            {transaction.type === 'buy' &&
+              transaction.portfolioType === 'short_term' && (
+                <div className="form-group">
+                  <label htmlFor="expected-return">
+                    Expected return (%) *
+                  </label>
+                  <input
+                    id="expected-return"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Example: 10 for 10%"
+                    value={transaction.expectedReturnPercentage || ''}
+                    onChange={(e) =>
+                      handleInputChange(
+                        'expectedReturnPercentage',
+                        parseFloat(e.target.value) || 0
+                      )
+                    }
+                    required
+                    disabled={loading}
+                  />
+                  <small className="form-helper">
+                    A sell trigger will appear when the latest price reaches
+                    this percentage above your average purchase price.
+                  </small>
+                </div>
+              )}
 
             <div className="form-grid">
               <div className="form-group">

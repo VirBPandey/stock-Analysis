@@ -27,8 +27,8 @@ const config: AppConfig = {
     timeout: 10000,
   },
   auth: {
-    tokenKey: 'authToken',
-    userKey: 'authUser',
+    tokenKey: 'token',
+    userKey: 'user',
   },
   validation: {
     minSearchLength: 2,

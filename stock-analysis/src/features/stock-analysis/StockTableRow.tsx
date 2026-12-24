@@ -12,12 +12,14 @@ interface StockTableRowProps {
   stock: Stock;
   onRowClick: (stock: Stock) => void;
   onDelete: (id: number) => void;
+  onPriceUpdate: (stock: Stock) => void;
 }
 
 const StockTableRow: React.FC<StockTableRowProps> = ({
   stock,
   onRowClick,
-  onDelete
+  onDelete,
+  onPriceUpdate
 }) => {
   const healthStatus = calculateHealthScore(stock);
   const hasTarget = stock.targetPrice > 0 && stock.targetDate;
@@ -72,6 +74,16 @@ const StockTableRow: React.FC<StockTableRowProps> = ({
       </td>
       
       <td className="actions-cell">
+        <button
+          className="delete-btn-small"
+          onClick={event => {
+            event.stopPropagation();
+            onPriceUpdate(stock);
+          }}
+          title="Update latest price"
+        >
+          ₹
+        </button>
         <button 
           className="delete-btn-small"
           onClick={e => { 

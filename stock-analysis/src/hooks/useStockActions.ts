@@ -15,12 +15,16 @@ interface UseStockActionsReturn {
   // Modal state
   isModalOpen: boolean;
   editingStock: Stock | null;
+  priceStock: Stock | null;
 
   // Handlers
   handleAddStock: () => void;
   handleEditStock: (stock: Stock) => void;
   handleCloseModal: () => void;
   handleStockSaved: () => void;
+  handleOpenPriceModal: (stock: Stock) => void;
+  handleClosePriceModal: () => void;
+  handlePriceSaved: () => void;
   handleDelete: (id: number) => Promise<void>;
 }
 
@@ -36,6 +40,7 @@ export const useStockActions = (): UseStockActionsReturn => {
   const dispatch = useAppDispatch();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStock, setEditingStock] = useState<Stock | null>(null);
+  const [priceStock, setPriceStock] = useState<Stock | null>(null);
 
   /**
    * Open modal for adding new stock
@@ -69,6 +74,19 @@ export const useStockActions = (): UseStockActionsReturn => {
     handleCloseModal();
   }, [dispatch]);
 
+  const handleOpenPriceModal = useCallback((stock: Stock) => {
+    setPriceStock(stock);
+  }, []);
+
+  const handleClosePriceModal = useCallback(() => {
+    setPriceStock(null);
+  }, []);
+
+  const handlePriceSaved = useCallback(() => {
+    dispatch(fetchStocks());
+    handleClosePriceModal();
+  }, [dispatch, handleClosePriceModal]);
+
   /**
    * Delete stock with confirmation
    */
@@ -90,10 +108,14 @@ export const useStockActions = (): UseStockActionsReturn => {
   return {
     isModalOpen,
     editingStock,
+    priceStock,
     handleAddStock,
     handleEditStock,
     handleCloseModal,
     handleStockSaved,
+    handleOpenPriceModal,
+    handleClosePriceModal,
+    handlePriceSaved,
     handleDelete,
   };
 };
