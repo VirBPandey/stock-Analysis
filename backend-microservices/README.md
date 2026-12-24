@@ -27,6 +27,7 @@ From this folder:
 ```powershell
 dotnet restore
 dotnet build StockAnalysisMicroservices.sln
+dotnet test StockAnalysisMicroservices.sln
 .\start-all.ps1
 ```
 
@@ -109,3 +110,30 @@ Stock price update:
 - Portfolio analysis is calculated in PortfolioService, including invested
   amount, current value, unrealized P&L, realized P&L, and P&L percentage.
 - Sold-share P&L is calculated when a sold-share record is created or updated.
+
+## Tests
+
+Automated tests are in `tests/`. Run all tests from this folder with:
+
+```powershell
+dotnet test StockAnalysisMicroservices.sln
+```
+
+Tests must use isolated test data and must not access the local development
+SQLite databases. New service-specific test projects should be added under
+`tests/` and included in `StockAnalysisMicroservices.sln`.
+
+## Copilot backend workflow
+
+Workspace custom agents and prompts are under `../.github/agents/` and
+`../.github/prompts/`; backend-specific instructions are under
+`../.github/instructions/`. Use `../requirements/REQUIREMENT_TEMPLATE.md` to
+create tracked requirements in `../requirements/`. Start with a `Draft`,
+resolve open questions, and mark it `Ready` before asking the orchestrator to
+coordinate implementation, tests, and reviews.
+
+The orchestrator is coordination-only. Implementation and test agents have
+write/command tools; review agents are read-only. Inspect tool activity and the
+diff yourself: agent instructions do not enforce permissions or replace human
+approval. The CI workflow restores, builds, and tests this solution on relevant
+pull requests and pushes.
