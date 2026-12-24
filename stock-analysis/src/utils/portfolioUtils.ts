@@ -1,4 +1,9 @@
-import { PortfolioEntry, StockPosition, Transaction } from '../types';
+import {
+  PortfolioEntry,
+  PortfolioType,
+  StockPosition,
+  Transaction,
+} from '../types';
 
 /**
  * Normalize portfolio entry data from API response
@@ -12,6 +17,9 @@ export const normalizePortfolioEntry = (entry: any): PortfolioEntry => {
     price: Number(entry.price || entry.purchasePrice) || 0,
     date: entry.date || entry.purchaseDate || '',
     type: entry.type || 'buy',
+    portfolioType: entry.portfolioType || 'long_term',
+    expectedReturnPercentage:
+      Number(entry.expectedReturnPercentage) || 0,
     targetPrice: Number(entry.targetPrice) || 0,
     targetDate: entry.targetDate || '',
   };
@@ -26,15 +34,18 @@ export const groupPortfolioByStock = (portfolioEntries: PortfolioEntry[]): Stock
     return [];
   }
 
-  const stockMap = new Map<number, StockPosition>();
+  const stockMap = new Map<string, StockPosition>();
 
   portfolioEntries.forEach(rawEntry => {
     const entry = normalizePortfolioEntry(rawEntry);
     const stockId = entry.stockId;
+    const portfolioType = entry.portfolioType as PortfolioType;
+    const positionKey = `${portfolioType}:${stockId}`;
 
-    if (!stockMap.has(stockId)) {
-      stockMap.set(stockId, {
+    if (!stockMap.has(positionKey)) {
+      stockMap.set(positionKey, {
         stockId,
+        portfolioType,
         stock: entry.stock,
         transactions: [],
         targetPrice: entry.targetPrice || 0,
@@ -47,10 +58,13 @@ export const groupPortfolioByStock = (portfolioEntries: PortfolioEntry[]): Stock
         totalBuyValue: 0,
         totalSellValue: 0,
         realizedPL: 0,
+        expectedReturnPercentage: entry.expectedReturnPercentage,
+        triggerPrice: 0,
+        triggerReached: false,
       });
     }
 
-    const position = stockMap.get(stockId)!;
+    const position = stockMap.get(positionKey)!;
 
     // Add transaction
     position.transactions.push({
@@ -60,6 +74,8 @@ export const groupPortfolioByStock = (portfolioEntries: PortfolioEntry[]): Stock
       price: entry.price,
       date: entry.date,
       type: entry.type,
+      portfolioType,
+      expectedReturnPercentage: entry.expectedReturnPercentage,
     });
 
     // Update totals based on transaction type
@@ -94,6 +110,18 @@ export const groupPortfolioByStock = (portfolioEntries: PortfolioEntry[]): Stock
       const avgCostOfSoldShares = position.averagePrice * position.totalSellQuantity;
       position.realizedPL = position.totalSellValue - avgCostOfSoldShares;
     }
+
+    position.expectedReturnPercentage =
+      position.transactions
+        .filter(transaction => transaction.type === 'buy')
+        .slice(-1)[0]?.expectedReturnPercentage || 0;
+    position.triggerPrice = position.averagePrice *
+      (1 + position.expectedReturnPercentage / 100);
+    const currentPrice = position.stock?.currentPrice;
+    position.triggerReached = Boolean(
+      currentPrice &&
+      currentPrice >= position.triggerPrice
+    );
   });
 
   return Array.from(stockMap.values());

@@ -1,15 +1,25 @@
 import React from 'react';
-import { StockPosition } from '../../types';
+import {
+  PortfolioTrigger,
+  PortfolioType,
+  StockPosition,
+} from '../../types';
 import { calculatePortfolioMetrics } from '../../utils/portfolioHelpers';
 
 interface PortfolioHeaderProps {
   stockPositions: StockPosition[];
+  portfolioType: PortfolioType;
+  onPortfolioTypeChange: (portfolioType: PortfolioType) => void;
+  triggers: PortfolioTrigger[];
   onOpenBuyModal: () => void;
   onOpenSellModal: () => void;
 }
 
 const PortfolioHeader: React.FC<PortfolioHeaderProps> = ({
   stockPositions,
+  portfolioType,
+  onPortfolioTypeChange,
+  triggers,
   onOpenBuyModal,
   onOpenSellModal
 }) => {
@@ -20,7 +30,25 @@ const PortfolioHeader: React.FC<PortfolioHeaderProps> = ({
   return (
     <div className="portfolio-header-compact">
       <div className="header-left">
-        <h2>My Portfolio</h2>
+        <h2>
+          {portfolioType === 'short_term'
+            ? 'Short-term Portfolio'
+            : 'Long-term Portfolio'}
+        </h2>
+        <div className="portfolio-type-tabs">
+          <button
+            className={portfolioType === 'long_term' ? 'active' : ''}
+            onClick={() => onPortfolioTypeChange('long_term')}
+          >
+            Long-term
+          </button>
+          <button
+            className={portfolioType === 'short_term' ? 'active' : ''}
+            onClick={() => onPortfolioTypeChange('short_term')}
+          >
+            Short-term
+          </button>
+        </div>
         {stockPositions.length > 0 && (
           <div className="portfolio-stats-inline">
             <span className="stat-item">
@@ -37,6 +65,14 @@ const PortfolioHeader: React.FC<PortfolioHeaderProps> = ({
                 🎯 <strong>{stocksWithTargets}</strong> targets
               </span>
             )}
+            {portfolioType === 'short_term' &&
+              triggers.some(trigger => trigger.triggerReached) && (
+                <span className="stat-item trigger-reached">
+                  🚨 <strong>
+                    {triggers.filter(trigger => trigger.triggerReached).length}
+                  </strong> sell triggers
+                </span>
+              )}
           </div>
         )}
       </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { portfolioApi } from '../services/api';
+import { portfolioApi } from '../services/portfolio';
 
 export const useNearTargetCount = () => {
   const [count, setCount] = useState(0);

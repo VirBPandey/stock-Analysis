@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PortfolioHeader from './PortfolioHeader';
 import ErrorState from './ErrorState';
 import PositionsList from './PositionsList';
@@ -7,17 +7,22 @@ import TransactionModal from '../../components/TransactionModal';
 import usePortfolio from '../../hooks/usePortfolio';
 import usePortfolioUI from '../../hooks/usePortfolioUI';
 import { useTransactionModal } from '../../hooks/useModalManagement';
+import { PortfolioType } from '../../types';
 
 const Portfolio: React.FC = () => {
+  const [portfolioType, setPortfolioType] =
+    useState<PortfolioType>('long_term');
+
   // Portfolio data and logic
   const {
     stockPositions,
     stocks,
     loading,
     error,
+    triggers,
     deleteTransaction,
     refreshData
-  } = usePortfolio();
+  } = usePortfolio(portfolioType);
 
   // UI state management
   const {
@@ -67,9 +72,33 @@ const Portfolio: React.FC = () => {
     <div className="portfolio">
       <PortfolioHeader
         stockPositions={stockPositions}
+        portfolioType={portfolioType}
+        onPortfolioTypeChange={setPortfolioType}
+        triggers={triggers}
         onOpenBuyModal={() => openTransactionModal('buy', 0)}
         onOpenSellModal={() => openTransactionModal('sell', 0)}
       />
+
+      {portfolioType === 'short_term' &&
+        triggers.some(trigger => trigger.triggerReached) && (
+          <div className="portfolio-trigger-panel">
+            <h3>Sell triggers reached</h3>
+            {triggers
+              .filter(trigger => trigger.triggerReached)
+              .map(trigger => (
+                <div
+                  className="portfolio-trigger-item"
+                  key={trigger.stockId}
+                >
+                  <strong>{trigger.stock?.name || 'Unknown stock'}</strong>
+                  {' '}has reached your expected return:
+                  {' '}₹{trigger.currentPrice?.toFixed(2)} current price,
+                  {' '}₹{trigger.triggerPrice.toFixed(2)} trigger,
+                  {' '}{trigger.currentReturnPercentage.toFixed(2)}% return.
+                </div>
+              ))}
+          </div>
+        )}
 
       <PositionsList
         stockPositions={stockPositions}
@@ -91,6 +120,7 @@ const Portfolio: React.FC = () => {
         selectedStock={selectedStock}
         stockPositions={stockPositions}
         onTargetUpdated={handleTargetUpdated}
+        portfolioType={portfolioType}
       />
 
       <TransactionModal
@@ -101,6 +131,7 @@ const Portfolio: React.FC = () => {
         onTransactionAdded={handleTransactionAdded}
         initialType={transactionType}
         initialStockId={selectedStockId}
+        initialPortfolioType={portfolioType}
       />
     </div>
   );

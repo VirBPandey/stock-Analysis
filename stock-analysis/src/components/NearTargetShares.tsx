@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PortfolioEntry } from '../types';
-import { portfolioApi } from '../services/api';
+import { portfolioApi } from '../services/portfolio';
 import { formatDate } from '../utils/stockUtils';
 import Loading from './common/Loading';
 

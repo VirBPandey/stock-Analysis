@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { SoldShare, Stock, ProfitLossReport } from '../types';
-import { soldSharesApi, stocksApi } from '../services/api';
+import { soldSharesApi } from '../services/soldShares';
+import { stocksApi } from '../services/stocks';
 import { formatDate } from '../utils/stockUtils';
 import { confirmAction, showError, CONFIRM_MESSAGES } from '../utils/uiUtils';
 import Loading from './common/Loading';
@@ -105,21 +106,17 @@ const SoldShares: React.FC = () => {
               <h4>Total P&L</h4>
               <p>₹{profitLossReport.totalProfitLoss.toFixed(2)}</p>
             </div>
-            <div className="summary-card profit">
-              <h4>Total Profit</h4>
-              <p>₹{profitLossReport.totalProfit.toFixed(2)}</p>
-            </div>
-            <div className="summary-card loss">
-              <h4>Total Loss</h4>
-              <p>₹{profitLossReport.totalLoss.toFixed(2)}</p>
+            <div className="summary-card">
+              <h4>Profitable Trades</h4>
+              <p>{profitLossReport.profitableTrades}</p>
             </div>
             <div className="summary-card">
-              <h4>Profitable Shares</h4>
-              <p>{profitLossReport.totalProfitableShares}</p>
+              <h4>Loss Trades</h4>
+              <p>{profitLossReport.lossTrades}</p>
             </div>
             <div className="summary-card">
-              <h4>Loss Shares</h4>
-              <p>{profitLossReport.totalLossShares}</p>
+              <h4>Total Trades</h4>
+              <p>{profitLossReport.totalTrades}</p>
             </div>
           </div>
         </div>

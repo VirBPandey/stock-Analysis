@@ -1,33 +1,59 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Stock } from '../../types';
+import React, { useEffect } from 'react';
 import StockFormModal from '../../components/StockFormModal';
 import EmptyState from '../../components/EmptyState';
 import Loading from '../../components/common/Loading';
-import { confirmAction, showError, CONFIRM_MESSAGES } from '../../utils/uiUtils';
 import StockAnalysisHeader from './StockAnalysisHeader';
 import StockFilters from './StockFilters';
 import StockTable from './StockTable';
 import { useAppDispatch, useAppSelector } from '../../hooks/useRedux';
-import { fetchStocks, deleteStock } from '../../store/stocksSlice';
-import { groupByKey } from '../../utils/stockUtils';
-import { SEARCH_MIN_LENGTH } from '../../constants';
+import { fetchStocks } from '../../store/stocksSlice';
+import { useStockFilters } from '../../hooks/useStockFilters';
+import { useStockActions } from '../../hooks/useStockActions';
 import { useMultipleClickOutside } from './useClickOutside';
+import CurrentPriceModal from '../../components/CurrentPriceModal';
 
 const StockAnalysis: React.FC = () => {
   const dispatch = useAppDispatch();
   const { stocks, loading } = useAppSelector((state) => state.stocks);
-  
-  // State management
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedSectors, setSelectedSectors] = useState<string[]>([]);
-  const [selectedRatings, setSelectedRatings] = useState<string[]>([]);
-  const [sortAsc, setSortAsc] = useState(true);
-  const [showMultiSelectDropdown, setShowMultiSelectDropdown] = useState(false);
-  const [showRatingDropdown, setShowRatingDropdown] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingStock, setEditingStock] = useState<Stock | null>(null);
 
-  // Fetch stocks on mount
+  // ============= Custom Hooks =============
+  // Filter state and computed values
+  const {
+    searchTerm,
+    selectedSectors,
+    selectedRatings,
+    sortAsc,
+    setSearchTerm,
+    setSelectedSectors,
+    setSelectedRatings,
+    setSortAsc,
+    filteredStocks,
+    sortedStocks,
+    availableSectorNames,
+    sectorNameGroups,
+  } = useStockFilters(stocks);
+
+  // Modal and action state
+  const {
+    isModalOpen,
+    editingStock,
+    handleAddStock,
+    handleEditStock,
+    handleCloseModal,
+    handleStockSaved,
+    handleDelete,
+    priceStock,
+    handleOpenPriceModal,
+    handleClosePriceModal,
+    handlePriceSaved,
+  } = useStockActions();
+
+  // ============= Dropdown State =============
+  const [showMultiSelectDropdown, setShowMultiSelectDropdown] = React.useState(false);
+  const [showRatingDropdown, setShowRatingDropdown] = React.useState(false);
+
+  // ============= Effects =============
+  // Fetch stocks on component mount
   useEffect(() => {
     dispatch(fetchStocks());
   }, [dispatch]);
@@ -37,92 +63,31 @@ const StockAnalysis: React.FC = () => {
     {
       selector: '.multi-select-container',
       callback: () => setShowMultiSelectDropdown(false),
-      isActive: showMultiSelectDropdown
+      isActive: showMultiSelectDropdown,
     },
     {
       selector: '.rating-select-container',
       callback: () => setShowRatingDropdown(false),
-      isActive: showRatingDropdown
-    }
+      isActive: showRatingDropdown,
+    },
   ]);
 
-  // Event handlers
-  const handleAddStock = () => {
-    setEditingStock(null);
-    setIsModalOpen(true);
-  };
-
-  const handleEditStock = (stock: Stock) => {
-    setEditingStock(stock);
-    setIsModalOpen(true);
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setEditingStock(null);
-  };
-
-  const handleStockSaved = useCallback(() => {
-    dispatch(fetchStocks());
-  }, [dispatch]);
-
-  const handleDelete = async (id: number) => {
-    const confirmed = await confirmAction(CONFIRM_MESSAGES.DELETE_STOCK);
-    if (confirmed) {
-      try {
-        await dispatch(deleteStock(id)).unwrap();
-      } catch (error) {
-        console.error('Error deleting stock:', error);
-        showError('Error deleting stock');
-      }
-    }
-  };
-
-  // Memoized computations
-  const sectorNameGroups = useMemo(
-    () => groupByKey(stocks, (stock) => stock.sectorName || 'Other'),
-    [stocks]
-  );
-
-  const availableSectorNames = useMemo(
-    () => Object.keys(sectorNameGroups).sort(),
-    [sectorNameGroups]
-  );
-
-  const filteredStocks = useMemo(() => {
-    return stocks.filter(stock => {
-      const matchesSearch = searchTerm.length < SEARCH_MIN_LENGTH ||
-        stock.name.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesSector = selectedSectors.length === 0 ||
-        selectedSectors.includes(stock.sectorName || 'Other');
-      const matchesRating = selectedRatings.length === 0 ||
-        selectedRatings.includes(stock.analystRating || 'hold');
-      return matchesSearch && matchesSector && matchesRating;
-    });
-  }, [stocks, searchTerm, selectedSectors, selectedRatings]);
-
-  const sortedStocks = useMemo(() => {
-    return [...filteredStocks].sort((a, b) =>
-      sortAsc
-        ? a.name.localeCompare(b.name)
-        : b.name.localeCompare(a.name)
-    );
-  }, [filteredStocks, sortAsc]);
-
-  // Render loading state
+  // ============= Render States =============
   if (loading) {
     return <Loading message="Loading stocks..." />;
   }
 
   return (
     <div className="stock-analysis">
+      {/* Header Section */}
       <div className="analysis-header-compact">
         <StockAnalysisHeader
           filteredCount={filteredStocks.length}
           totalCount={stocks.length}
           sectorsCount={availableSectorNames.length}
         />
-        
+
+        {/* Filter Section */}
         <StockFilters
           stocks={stocks}
           searchTerm={searchTerm}
@@ -140,9 +105,11 @@ const StockAnalysis: React.FC = () => {
           onAddStock={handleAddStock}
         />
       </div>
-      
+
+      {/* Table Section */}
       <div className="table-container">
         {stocks.length === 0 ? (
+          // Empty state - no stocks
           <EmptyState
             title="No Stocks Added Yet"
             message="Start building your analysis by adding your first stock."
@@ -150,28 +117,38 @@ const StockAnalysis: React.FC = () => {
             onAction={handleAddStock}
           />
         ) : filteredStocks.length === 0 ? (
+          // Filtered empty state - no matching stocks
           <EmptyState
             title="No Matching Stocks"
             message="Try adjusting your search or sector filters."
             icon="🔍"
           />
         ) : (
+          // Stocks table
           <StockTable
             stocks={sortedStocks}
             sortAsc={sortAsc}
             onSortToggle={() => setSortAsc(!sortAsc)}
             onRowClick={handleEditStock}
             onDelete={handleDelete}
+            onPriceUpdate={handleOpenPriceModal}
           />
         )}
       </div>
-      
+
+      {/* Form Modal */}
       <StockFormModal
         isOpen={isModalOpen}
         editingStock={editingStock}
         onClose={handleCloseModal}
         onStockSaved={handleStockSaved}
         availableSectors={availableSectorNames}
+      />
+
+      <CurrentPriceModal
+        stock={priceStock}
+        onClose={handleClosePriceModal}
+        onSaved={handlePriceSaved}
       />
     </div>
   );

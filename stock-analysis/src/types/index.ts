@@ -44,7 +44,11 @@ export interface Transaction {
   price: number;
   date: string;
   type: 'buy' | 'sell';
+  portfolioType: PortfolioType;
+  expectedReturnPercentage?: number;
 }
+
+export type PortfolioType = 'short_term' | 'long_term';
 
 export interface PortfolioEntry {
   id: number;
@@ -54,12 +58,15 @@ export interface PortfolioEntry {
   price: number;
   date: string;
   type: 'buy' | 'sell';
+  portfolioType: PortfolioType;
+  expectedReturnPercentage: number;
   targetPrice: number;
   targetDate: string;
 }
 
 export interface StockPosition {
   stockId: number;
+  portfolioType: PortfolioType;
   stock?: Stock;
   transactions: Transaction[];
   targetPrice: number;
@@ -72,6 +79,22 @@ export interface StockPosition {
   totalBuyValue: number;
   totalSellValue: number;
   realizedPL: number;
+  expectedReturnPercentage: number;
+  triggerPrice: number;
+  triggerReached: boolean;
+}
+
+export interface PortfolioTrigger {
+  stockId: number;
+  portfolioType: PortfolioType;
+  stock?: Stock;
+  totalQuantity: number;
+  averagePurchasePrice: number;
+  expectedReturnPercentage: number;
+  triggerPrice: number;
+  currentPrice?: number;
+  currentReturnPercentage: number;
+  triggerReached: boolean;
 }
 
 export interface SoldShare {
@@ -88,9 +111,7 @@ export interface SoldShare {
 
 export interface ProfitLossReport {
   totalProfitLoss: number;
-  totalProfitableShares: number;
-  totalLossShares: number;
-  totalProfit: number;
-  totalLoss: number;
-  soldShares: SoldShare[];
+  profitableTrades: number;
+  lossTrades: number;
+  totalTrades: number;
 }
