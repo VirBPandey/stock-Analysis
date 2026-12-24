@@ -5,17 +5,21 @@ on:
     paths:
       - "backend-microservices/**"
       - ".github/agents/**"
+      - ".github/copilot-instructions.md"
       - ".github/instructions/**"
       - ".github/prompts/**"
       - ".github/workflows/backend-microservices.yml"
+      - "docs/ai/**"
       - "requirements/**"
   push:
     paths:
       - "backend-microservices/**"
       - ".github/agents/**"
+      - ".github/copilot-instructions.md"
       - ".github/instructions/**"
       - ".github/prompts/**"
       - ".github/workflows/backend-microservices.yml"
+      - "docs/ai/**"
       - "requirements/**"
 
 jobs:

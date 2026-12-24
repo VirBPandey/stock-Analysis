@@ -127,13 +127,18 @@ SQLite databases. New service-specific test projects should be added under
 
 Workspace custom agents and prompts are under `../.github/agents/` and
 `../.github/prompts/`; backend-specific instructions are under
-`../.github/instructions/`. Use `../requirements/REQUIREMENT_TEMPLATE.md` to
-create tracked requirements in `../requirements/`. Start with a `Draft`,
-resolve open questions, and mark it `Ready` before asking the orchestrator to
-coordinate implementation, tests, and reviews.
+`../.github/instructions/`; shared AI architecture, routing, governance, and
+definition-of-done guidance is under `../docs/ai/`. Use
+`../requirements/REQUIREMENT_TEMPLATE.md` to create tracked requirements in
+`../requirements/`. Start with a `Draft`, resolve open questions, and mark it
+`Ready` before implementation.
 
-The orchestrator is coordination-only. Implementation and test agents have
-write/command tools; review agents are read-only. Inspect tool activity and the
-diff yourself: agent instructions do not enforce permissions or replace human
-approval. The CI workflow restores, builds, and tests this solution on relevant
-pull requests and pushes.
+Select **`intent-router`** in Copilot Chat to route a request to a focused
+orchestrator. For implementation, use Backend Code Orchestrator; it coordinates
+Backend Code Specialist, Test Specialist, and read-only review specialists.
+Orchestrators coordinate only; implementation/test specialists can edit and
+run commands, while review/security/planning roles are read-only. Instructions
+guide behavior but do not enforce permissions: inspect tool activity and the
+complete diff and approve changes yourself. There is no ADO integration or
+Story Cache configured; requirements are Markdown files. The CI workflow
+restores, builds, and tests this solution on relevant pull requests and pushes.

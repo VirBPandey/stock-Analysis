@@ -1,10 +1,10 @@
 ---
 name: Capture Backend Requirement
-description: Turn rough backend notes into a reviewable requirement file using the repository template.
+description: Structure rough backend notes as a reviewable Markdown requirement without inventing behavior.
 ---
 
-Use the notes supplied in this chat to prepare a requirement under `requirements/`.
+Read `requirements/README.md` and `requirements/REQUIREMENT_TEMPLATE.md`. Use the notes supplied in this chat to prepare the next unused `REQ-NNN-short-title.md` file under `requirements/`.
 
-Read `requirements/README.md` and `requirements/REQUIREMENT_TEMPLATE.md`. Identify the next unused requirement ID by inspecting existing requirement files. Fill in what the requester has specified; do not invent API behavior, data changes, authorization rules, or acceptance criteria. Leave unknowns as explicit questions and ask the requester to resolve them before marking the requirement Ready.
+Preserve the requester's intent. Fill only what is known; make missing behavior, acceptance criteria, API details, security expectations, and data changes explicit open questions. Do not mark the requirement `Ready` while material questions remain. Do not edit application code, tests, project files, migrations, schemas, or infrastructure while capturing the requirement.
 
-Do not edit application code, tests, project files, migrations, or schemas during requirement capture. Show the proposed requirement file and summarize unresolved questions.
+Summarize the drafted requirement and unresolved questions. There is no ADO integration or Story Cache in this repository; do not claim to fetch or cache work items.
