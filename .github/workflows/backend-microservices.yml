@@ -1,0 +1,38 @@
+name: Backend microservices CI
+
+on:
+  pull_request:
+    paths:
+      - "backend-microservices/**"
+      - ".github/agents/**"
+      - ".github/copilot-instructions.md"
+      - ".github/instructions/**"
+      - ".github/prompts/**"
+      - ".github/workflows/backend-microservices.yml"
+      - "docs/ai/**"
+      - "requirements/**"
+  push:
+    paths:
+      - "backend-microservices/**"
+      - ".github/agents/**"
+      - ".github/copilot-instructions.md"
+      - ".github/instructions/**"
+      - ".github/prompts/**"
+      - ".github/workflows/backend-microservices.yml"
+      - "docs/ai/**"
+      - "requirements/**"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore backend-microservices/StockAnalysisMicroservices.sln
+      - name: Build
+        run: dotnet build backend-microservices/StockAnalysisMicroservices.sln --configuration Release --no-restore
+      - name: Test
+        run: dotnet test backend-microservices/StockAnalysisMicroservices.sln --configuration Release --no-build --logger "console;verbosity=normal"
