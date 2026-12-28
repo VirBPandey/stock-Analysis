@@ -1,193 +1,137 @@
 # Stock Analysis Project Architecture
 
-## 📁 Project Structure Overview
+## Current `src/` Structure
 
-This document explains the refactored project structure designed for maintainability and scalability.
+The tree below reflects the checked-in frontend source files. It describes the current organization, not a prescribed template.
 
-```
+```text
 src/
-├── config/              # Configuration files and constants
-│   ├── api.config.ts   # API configuration
-│   └── env.ts          # Environment variables
-├── constants/           # Global constants
-│   ├── index.ts
-│   ├── messages.ts
-│   └── validation.ts
-├── types/               # TypeScript type definitions
-│   ├── index.ts
-│   ├── models.ts       # Data models (Stock, Portfolio, etc.)
-│   ├── api.ts          # API response types
-│   └── ui.ts           # UI component types
-├── services/            # Business logic & API calls
-│   ├── api/
-│   │   ├── client.ts   # Axios instance
-│   │   ├── auth.api.ts
-│   │   ├── stocks.api.ts
-│   │   └── portfolio.api.ts
-│   ├── storage/        # Local storage management
-│   └── index.ts        # Barrel exports
-├── store/               # Redux state management
-│   ├── slices/
-│   │   ├── auth.slice.ts
-│   │   ├── stocks.slice.ts
-│   │   └── portfolio.slice.ts
-│   ├── hooks.ts        # Redux hooks
-│   └── index.ts
-├── hooks/               # Custom React hooks
-│   ├── useAuth.ts
-│   ├── useStockForm.ts
-│   ├── useTableSort.ts
-│   └── index.ts
-├── utils/               # Utility functions
-│   ├── errors.ts       # Error handling
-│   ├── validation.ts   # Data validation
-│   ├── formatters.ts   # Data formatting
-│   └── index.ts
-├── components/          # Reusable UI components
+├── app/
+│   ├── AppLayout.tsx
+│   ├── AppRoutes.tsx
+│   └── ProtectedRoute.tsx
+├── components/
 │   ├── common/
-│   │   ├── Button.tsx
-│   │   ├── Modal.tsx
+│   │   ├── FormFields.tsx
 │   │   ├── Loading.tsx
 │   │   └── index.ts
-│   ├── form/
-│   │   ├── FormField.tsx
-│   │   ├── Select.tsx
-│   │   └── index.ts
-│   ├── layout/
-│   │   ├── Header.tsx
-│   │   ├── Sidebar.tsx
-│   │   └── index.ts
+│   ├── CurrentPriceModal.tsx
+│   ├── EmptyState.tsx
+│   ├── NearTargetShares.tsx
+│   ├── SoldShares.tsx
+│   ├── StockFormModal.tsx
+│   ├── TargetPriceModal.tsx
+│   └── TransactionModal.tsx
+├── config/
+│   └── env.ts
+├── constants/
 │   └── index.ts
-├── features/            # Feature-specific components & logic
+├── features/
 │   ├── auth/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── hooks/
+│   │   ├── AuthContext.tsx
+│   │   ├── Login.tsx
+│   │   ├── index.ts
+│   │   └── types.ts
+│   ├── portfolio/
+│   │   ├── ErrorState.tsx
+│   │   ├── Portfolio.tsx
+│   │   ├── PortfolioHeader.tsx
+│   │   ├── PortfolioSectorFilter.tsx
+│   │   ├── PositionCard.tsx
+│   │   ├── PositionsList.tsx
+│   │   ├── TransactionTable.tsx
 │   │   └── index.ts
-│   ├── stocks/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── hooks/
-│   │   └── index.ts
-│   └── portfolio/
-├── pages/               # Page components (route destinations)
-│   ├── Dashboard.tsx
-│   ├── NotFound.tsx
+│   ├── portfolio-analysis/
+│   │   ├── PortfolioAnalysis.tsx
+│   │   ├── PortfolioFilters.tsx
+│   │   ├── PortfolioHeader.tsx
+│   │   ├── PortfolioStockRow.tsx
+│   │   ├── PortfolioStockTable.tsx
+│   │   ├── index.ts
+│   │   └── usePortfolioMetrics.ts
+│   └── stock-analysis/
+│       ├── RatingFilter.tsx
+│       ├── SectorFilter.tsx
+│       ├── StockAnalysis.tsx
+│       ├── StockAnalysisHeader.tsx
+│       ├── StockFilters.tsx
+│       ├── StockTable.tsx
+│       ├── StockTableRow.tsx
+│       ├── index.ts
+│       └── useClickOutside.ts
+├── hooks/
+│   ├── useModalManagement.ts
+│   ├── useNearTargetCount.ts
+│   ├── usePortfolio.ts
+│   ├── usePortfolioUI.ts
+│   ├── useRedux.ts
+│   ├── useStockActions.ts
+│   ├── useStockFilters.ts
+│   └── useStockForm.ts
+├── services/
+│   ├── api.ts
+│   ├── auth.ts
+│   ├── authStorage.ts
+│   ├── http.ts
+│   ├── index.ts
+│   ├── mockEntra.ts
+│   ├── portfolio.ts
+│   ├── soldShares.ts
+│   └── stocks.ts
+├── store/
+│   ├── index.ts
+│   ├── portfolioSlice.ts
+│   └── stocksSlice.ts
+├── types/
 │   └── index.ts
-├── App.tsx              # Main app component
-├── index.tsx            # Entry point
-└── App.css
+├── utils/
+│   ├── errors.ts
+│   ├── formatters.ts
+│   ├── portfolioHelpers.ts
+│   ├── portfolioUtils.ts
+│   ├── stockUtils.ts
+│   └── uiUtils.ts
+├── App.css
+├── App.test.tsx
+├── App.tsx
+├── index.css
+├── index.tsx
+├── logo.svg
+├── reportWebVitals.ts
+└── setupTests.ts
 ```
 
-## 🏗️ Architecture Principles
+## Current Organization
 
-### 1. **Separation of Concerns**
+- **Routing and layout:** Route definitions, the shared layout, and route protection are in `app/`.
+- **Feature UI:** Authentication, portfolio, portfolio analysis, and stock analysis components are grouped in `features/`.
+- **Shared UI:** Reusable components live in `components/`; shared form fields and loading UI are in `components/common/`.
+- **State:** The Redux store is configured in `store/index.ts` and uses `stocksSlice.ts` and `portfolioSlice.ts`.
+- **Services:** API, HTTP, authentication, portfolio, sold-share, and stock service modules are in `services/`.
+- **Hooks:** Shared hooks are in `hooks/`; feature-specific hooks also live with their features.
+- **Types and utilities:** Shared types are in `types/index.ts` (including model interfaces such as `Stock`); helpers are organized under `utils/`.
+- **Authentication context:** `AuthContext.tsx` is part of `features/auth/`, not a top-level context directory.
 
-- **Services**: Handle all API calls and external integrations
-- **Store**: Manage global state with Redux
-- **Hooks**: Encapsulate component logic
-- **Components**: Present UI and handle user interactions
-- **Utils**: Provide pure functions for common operations
+The frontend uses React and TypeScript, Redux Toolkit for Redux state management, and Axios. The files are grouped by responsibility, with feature-specific UI alongside shared services, hooks, types, and utilities.
 
-### 2. **Feature-Based Organization**
+## Representative Data Flow
 
-Each feature (`stocks`, `portfolio`, `auth`) is self-contained with:
+Depending on the interaction, UI components can use hooks and service modules to load or update data, with Redux state used for shared stock and portfolio state. This is a conceptual overview, not a requirement that every operation follow an identical path.
 
-- Components (UI elements specific to the feature)
-- Hooks (feature-specific logic)
-- Pages (route destinations)
-
-### 3. **Type Safety**
-
-- All external data is typed with interfaces in `types/`
-- Redux hooks provide autocomplete and type checking
-- API responses are validated against types
-
-### 4. **Reusability**
-
-- Common UI components in `components/common/`
-- Form components in `components/form/`
-- Custom hooks for shared logic
-- Utility functions for repeated operations
-
-### 5. **Error Handling**
-
-- Centralized error handling in `utils/errors.ts`
-- Consistent error messages
-- User-friendly error displays
-
-## 🔄 Data Flow
-
-```
-User Interaction
+```text
+User interaction
     ↓
-Component Event Handler
+Component or feature
     ↓
-Redux Action / Hook
+Hook and/or service
     ↓
-Service Layer (API Call)
+External API or local application state
     ↓
-Redux Store Update
-    ↓
-Component Re-render
+Updated state and rendered UI
 ```
 
-## 🎯 Best Practices Implemented
+## Extension Guidance
 
-### Redux Slices
+When adding functionality, prefer the existing organization: place route concerns in `app/`, feature-specific UI and logic with the relevant feature, reusable UI in `components/`, shared API work in `services/`, and genuinely shared types or utilities in `types/` or `utils/`. Treat these as conventions to follow where appropriate; do not assume a missing directory or module already exists.
 
-- Use `createAsyncThunk` for async operations
-- Keep state normalized
-- Use `extraReducers` for async status handling
-
-### Custom Hooks
-
-- Prefix with `use` for React hook naming convention
-- Return object destructuring pattern: `{ data, loading, error }`
-- Handle cleanup and dependencies properly
-
-### Components
-
-- Functional components with hooks
-- Props typed with interfaces
-- Separated concerns (container vs presentational)
-
-### Type Definitions
-
-- Group related types in `types/models.ts`
-- Export with barrel files for clean imports
-- Use strict TypeScript settings
-
-## 📚 Navigation Example
-
-**To add a new stock:**
-
-1. User clicks "Add Stock" → triggers `handleAddStock`
-2. Component dispatches `createStock(stockData)` thunk
-3. Service layer calls API via `stocksApi.create()`
-4. Redux updates state with new stock
-5. Component subscribes and displays updated list
-
-## 🚀 Scaling Guidelines
-
-### Adding a New Feature
-
-1. Create `features/featureName/` folder
-2. Add pages, components, and hooks
-3. Create Redux slice in `store/slices/`
-4. Add API service in `services/api/`
-5. Add types in `types/`
-
-### Adding Shared Functionality
-
-1. Create in `utils/` if it's a pure function
-2. Create in `hooks/` if it's React-specific
-3. Create in `components/` if it's UI-related
-4. Export from respective `index.ts` files
-
-## 🔍 Debugging Tips
-
-- Use Redux DevTools for state inspection
-- Check browser console for API errors
-- Verify types match with API responses
-- Test components in isolation first
+The current Redux slices are in `store/` as `stocksSlice.ts` and `portfolioSlice.ts`. If a future feature needs Redux state, follow the existing store setup rather than assuming a `store/slices/` directory.
