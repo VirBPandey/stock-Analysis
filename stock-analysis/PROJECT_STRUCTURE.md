@@ -1,309 +1,164 @@
 # Project Structure Visual Guide
 
-## 📂 Complete Directory Tree (Refactored)
+## Current Frontend Source Tree
 
-```
+This tree lists the checked-in contents of `src/`. Other project-root entries are intentionally omitted rather than inferred.
+
+```text
 stock-analysis/
-├── public/
-│   ├── index.html
-│   └── manifest.json
-│
-├── src/
-│   ├── config/                          # ⭐ NEW: Environment Configuration
-│   │   └── env.ts                       # API URLs, timeouts, auth keys
-│   │
-│   ├── constants/                       # ⭐ IMPROVED: Better organized
-│   │   └── index.ts                     # Constants grouped by feature
-│   │
-│   ├── types/                           # Type definitions
-│   │   └── index.ts                     # All interfaces in one place
-│   │
-│   ├── services/                        # Business logic & external calls
-│   │   └── api.ts                       # API client and endpoints
-│   │
-│   ├── store/                           # Redux state management
-│   │   ├── index.ts                     # Store configuration
-│   │   ├── portfolioSlice.ts
-│   │   └── stocksSlice.ts               # ⭐ IMPROVED: Better documented
-│   │
-│   ├── utils/                           # Utility functions
-│   │   ├── errors.ts                    # ⭐ NEW: Error handling
-│   │   ├── formatters.ts                # ⭐ NEW: Data formatting
-│   │   ├── portfolioHelpers.ts
-│   │   ├── portfolioUtils.ts
-│   │   ├── stockUtils.ts
-│   │   └── uiUtils.ts
-│   │
-│   ├── hooks/                           # Custom React hooks
-│   │   ├── index.ts                     # Barrel export
-│   │   ├── useAuth.ts
-│   │   ├── useModalManagement.ts
-│   │   ├── useNearTargetCount.ts
-│   │   ├── usePortfolio.ts
-│   │   ├── usePortfolioUI.ts
-│   │   ├── useRedux.ts
-│   │   ├── useStockActions.ts           # ⭐ NEW: CRUD operations
-│   │   ├── useStockFilters.ts           # ⭐ NEW: Filtering logic
-│   │   └── useStockForm.ts
-│   │
-│   ├── components/                      # Reusable UI components
-│   │   ├── index.ts
-│   │   ├── EmptyState.tsx
-│   │   ├── Login.tsx
-│   │   ├── NearTargetShares.tsx
-│   │   ├── ProtectedRoute.tsx
-│   │   ├── SoldShares.tsx
-│   │   ├── StockFormModal.tsx
-│   │   ├── TargetPriceModal.tsx
-│   │   ├── TransactionModal.tsx
-│   │   │
-│   │   └── common/                      # Common UI elements
-│   │       ├── index.ts
-│   │       ├── FormFields.tsx
-│   │       ├── Loading.tsx
-│   │       └── ... other shared components
-│   │
-│   ├── context/                         # React Context (auth, etc.)
-│   │   └── AuthContext.tsx
-│   │
-│   ├── features/                        # Feature modules
-│   │   │
-│   │   ├── stock-analysis/              # Stock Analysis Feature
-│   │   │   ├── index.ts
-│   │   │   ├── StockAnalysis.tsx        # Main component
-│   │   │   ├── StockAnalysis.refactored.tsx  # ⭐ NEW: Example refactor
-│   │   │   ├── StockAnalysisHeader.tsx
-│   │   │   ├── StockFilters.tsx
-│   │   │   ├── StockTable.tsx
-│   │   │   ├── StockTableRow.tsx
-│   │   │   ├── RatingFilter.tsx
-│   │   │   ├── SectorFilter.tsx
-│   │   │   ├── useClickOutside.ts
-│   │   │   └── ... other related files
-│   │   │
-│   │   ├── portfolio/                   # Portfolio Feature
-│   │   │   ├── index.ts
-│   │   │   ├── Portfolio.tsx
-│   │   │   ├── PortfolioHeader.tsx
-│   │   │   ├── ... portfolio specific files
-│   │   │   └── ErrorState.tsx
-│   │   │
-│   │   └── portfolio-analysis/          # Portfolio Analysis Feature
-│   │       ├── index.ts
-│   │       ├── PortfolioAnalysis.tsx
-│   │       ├── PortfolioFilters.tsx
-│   │       ├── usePortfolioMetrics.ts
-│   │       └── ... other related files
-│   │
-│   ├── App.tsx                          # Main App component
-│   ├── App.css
-│   ├── index.tsx                        # Entry point
-│   └── index.css
-│
-├── build/                               # Production build
-│   └── ... build output files
-│
-├── ARCHITECTURE.md                      # ⭐ NEW: Architecture guide
-├── REFACTORING_GUIDE.md                 # ⭐ NEW: How to use new patterns
-├── BEST_PRACTICES.md                    # ⭐ NEW: React/Redux best practices
-├── QUICK_START.md                       # ⭐ NEW: Getting started
-├── REFACTORING_SUMMARY.md               # ⭐ NEW: What changed
-│
-├── package.json
-├── tsconfig.json
-└── .gitignore
+└── src/
+    ├── app/
+    │   ├── AppLayout.tsx
+    │   ├── AppRoutes.tsx
+    │   └── ProtectedRoute.tsx
+    ├── components/
+    │   ├── common/
+    │   │   ├── FormFields.tsx
+    │   │   ├── Loading.tsx
+    │   │   └── index.ts
+    │   ├── CurrentPriceModal.tsx
+    │   ├── EmptyState.tsx
+    │   ├── NearTargetShares.tsx
+    │   ├── SoldShares.tsx
+    │   ├── StockFormModal.tsx
+    │   ├── TargetPriceModal.tsx
+    │   └── TransactionModal.tsx
+    ├── config/
+    │   └── env.ts
+    ├── constants/
+    │   └── index.ts
+    ├── features/
+    │   ├── auth/
+    │   │   ├── AuthContext.tsx
+    │   │   ├── Login.tsx
+    │   │   ├── index.ts
+    │   │   └── types.ts
+    │   ├── portfolio/
+    │   │   ├── ErrorState.tsx
+    │   │   ├── Portfolio.tsx
+    │   │   ├── PortfolioHeader.tsx
+    │   │   ├── PortfolioSectorFilter.tsx
+    │   │   ├── PositionCard.tsx
+    │   │   ├── PositionsList.tsx
+    │   │   ├── TransactionTable.tsx
+    │   │   └── index.ts
+    │   ├── portfolio-analysis/
+    │   │   ├── PortfolioAnalysis.tsx
+    │   │   ├── PortfolioFilters.tsx
+    │   │   ├── PortfolioHeader.tsx
+    │   │   ├── PortfolioStockRow.tsx
+    │   │   ├── PortfolioStockTable.tsx
+    │   │   ├── index.ts
+    │   │   └── usePortfolioMetrics.ts
+    │   └── stock-analysis/
+    │       ├── RatingFilter.tsx
+    │       ├── SectorFilter.tsx
+    │       ├── StockAnalysis.tsx
+    │       ├── StockAnalysisHeader.tsx
+    │       ├── StockFilters.tsx
+    │       ├── StockTable.tsx
+    │       ├── StockTableRow.tsx
+    │       ├── index.ts
+    │       └── useClickOutside.ts
+    ├── hooks/
+    │   ├── useModalManagement.ts
+    │   ├── useNearTargetCount.ts
+    │   ├── usePortfolio.ts
+    │   ├── usePortfolioUI.ts
+    │   ├── useRedux.ts
+    │   ├── useStockActions.ts
+    │   ├── useStockFilters.ts
+    │   └── useStockForm.ts
+    ├── services/
+    │   ├── api.ts
+    │   ├── auth.ts
+    │   ├── authStorage.ts
+    │   ├── http.ts
+    │   ├── index.ts
+    │   ├── mockEntra.ts
+    │   ├── portfolio.ts
+    │   ├── soldShares.ts
+    │   └── stocks.ts
+    ├── store/
+    │   ├── index.ts
+    │   ├── portfolioSlice.ts
+    │   └── stocksSlice.ts
+    ├── types/
+    │   └── index.ts
+    ├── utils/
+    │   ├── errors.ts
+    │   ├── formatters.ts
+    │   ├── portfolioHelpers.ts
+    │   ├── portfolioUtils.ts
+    │   ├── stockUtils.ts
+    │   └── uiUtils.ts
+    ├── App.css
+    ├── App.test.tsx
+    ├── App.tsx
+    ├── index.css
+    ├── index.tsx
+    ├── logo.svg
+    ├── reportWebVitals.ts
+    └── setupTests.ts
 ```
 
-## 🎯 Feature Structure Pattern
+## How the Current Code Is Grouped
 
-Each feature follows this pattern:
+- `app/` contains the layout, route definitions, and protected-route component.
+- `features/` groups authentication, portfolio, portfolio analysis, and stock analysis code.
+- `components/` contains shared UI components; common form fields and loading UI are in `components/common/`.
+- `services/` contains the API, HTTP, authentication, portfolio, sold-share, and stock service modules.
+- `store/` contains the Redux store and the `stocksSlice.ts` and `portfolioSlice.ts` slices.
+- `hooks/` contains shared hooks. Feature-specific hooks can also be found inside feature directories.
+- `types/index.ts` contains shared type definitions, including model interfaces such as `Stock`.
+- `features/auth/AuthContext.tsx` contains the authentication context.
 
-```
-features/
-└── feature-name/
-    ├── index.ts                 # Barrel export
-    ├── Feature.tsx              # Main/container component
-    ├── FeatureHeader.tsx        # Header component
-    ├── FeatureList.tsx          # List component
-    ├── FeatureFilters.tsx       # Filter component
-    ├── FeatureRow.tsx           # Row/item component
-    ├── useFeatureActions.ts     # Custom hook for actions
-    ├── useFeatureFilters.ts     # Custom hook for filters
-    └── ... other related components
-```
+## Import Guidance
 
-**Benefits**:
-
-- Easy to find related code
-- Clear ownership of each feature
-- Easier to move/refactor feature
-- Better for teams working on different features
-
-## 📦 Import Organization
-
-### Old Way (Don't Do This)
+No `@/` path alias is configured in the current TypeScript setup. Follow the relative-import style used by the surrounding code, or deliberately configure and validate an alias before adopting one. For example, from a file in `src/features/stock-analysis/`, a relative import to a shared utility would use a path like:
 
 ```tsx
-import { something } from "../../../utils/errors";
-import { something } from "../../../../hooks/useRedux";
+import * as errors from "../../utils/errors";
 ```
 
-### New Way (Path Aliases)
+## Representative Data Flow
 
-```tsx
-import { parseApiError } from "@/utils/errors";
-import { useAppDispatch } from "@/hooks/useRedux";
+The precise path varies by feature, but an interaction may pass through a component and hook or service before application state and UI are updated:
+
+```text
+User interaction
+    ↓
+Component or feature
+    ↓
+Hook and/or service
+    ↓
+External API or local application state
+    ↓
+Updated state and rendered UI
 ```
 
-**Setup in tsconfig.json**:
+## Conventions and Extension Guidance
 
-```json
-{
-  "compilerOptions": {
-    "baseUrl": "src",
-    "paths": {
-      "@/*": ["*"]
-    }
-  }
-}
-```
+Use the conventions already established by the relevant feature and neighboring files. Current examples include PascalCase component filenames, `use`-prefixed hook filenames, and camelCase utility filenames. Redux slices currently use the names `stocksSlice.ts` and `portfolioSlice.ts` directly under `store/`; do not assume there is a `store/slices/` subdirectory.
 
-## 🔄 Data Flow Visualization
+For new work, place code with its current responsibility: route concerns in `app/`, feature-specific UI and logic with that feature, reusable UI in `components/`, shared API work in `services/`, and broadly shared types or utilities in `types/` or `utils/`. These are extension guidelines, not claims that additional example files or directories already exist.
 
-```
-┌─────────────────────────────────────────┐
-│         User Interaction                 │
-│    (Click button, type search, etc)     │
-└──────────────┬──────────────────────────┘
-               │
-               ▼
-┌──────────────────────────────────────┐
-│     Component Event Handler          │
-│  (onClick, onChange, etc)            │
-└──────────────┬───────────────────────┘
-               │
-               ▼
-┌──────────────────────────────────────┐
-│    Custom Hook or Redux Action       │
-│  (useStockFilters, dispatch, etc)    │
-└──────────────┬───────────────────────┘
-               │
-               ▼
-┌──────────────────────────────────────┐
-│       Service Layer (API)             │
-│  (stocksApi.create, axios, etc)      │
-└──────────────┬───────────────────────┘
-               │
-               ▼
-┌──────────────────────────────────────┐
-│    Error Handling & Parsing          │
-│  (parseApiError, logError, etc)      │
-└──────────────┬───────────────────────┘
-               │
-               ▼
-┌──────────────────────────────────────┐
-│     Redux Store Update               │
-│  (State changed)                     │
-└──────────────┬───────────────────────┘
-               │
-               ▼
-┌──────────────────────────────────────┐
-│    Component Re-render               │
-│  (useSelector detects change)        │
-└──────────────┬───────────────────────┘
-               │
-               ▼
-┌──────────────────────────────────────┐
-│    UI Updated on Screen              │
-│  (User sees new data)                │
-└──────────────────────────────────────┘
-```
+## Learning Path Through Existing Files
 
-## 🎨 File Naming Conventions
+1. Start with `src/App.tsx` and `src/app/AppRoutes.tsx` to see app composition and routing.
+2. Read `src/features/stock-analysis/StockAnalysis.tsx` and its nearby table/filter components.
+3. Explore `src/hooks/useStockFilters.ts` and the relevant feature hooks.
+4. Review `src/store/index.ts`, `src/store/stocksSlice.ts`, and `src/store/portfolioSlice.ts` for Redux setup.
+5. Follow the relevant module under `src/services/` and shared helpers under `src/utils/`.
+6. For authentication, examine `src/features/auth/AuthContext.tsx` and the related service modules.
 
-| File Type        | Pattern                    | Example              |
-| ---------------- | -------------------------- | -------------------- |
-| React Component  | `PascalCase.tsx`           | `StockTable.tsx`     |
-| Custom Hook      | `usePascalCase.ts`         | `useStockFilters.ts` |
-| Utility Function | `camelCase.ts`             | `formatters.ts`      |
-| Redux Slice      | `featureName.slice.ts`     | `stocks.slice.ts`    |
-| Type Definition  | `camelCase.ts`             | `api.types.ts`       |
-| CSS Stylesheet   | `PascalCase.css`           | `StockTable.css`     |
-| Context          | `PascalName.tsx`           | `AuthContext.tsx`    |
-| Constants        | `UPPER_CASE` in `index.ts` | `SEARCH_MIN_LENGTH`  |
-
-## 🔗 Module Dependency Map
-
-```
-Components
-    ↑
-    ├── use Hooks
-    │       ↑
-    │       ├── use Redux Store
-    │       │       ↑
-    │       │       ├── use Thunks
-    │       │       │       ↑
-    │       │       │       └── use Services (API)
-    │       │       │
-    │       │       └── use State Slices
-    │       │
-    │       └── use Utilities
-    │               ├── Formatters
-    │               ├── Validators
-    │               └── Error Handlers
-    │
-    └── use Other Components
-```
-
-## 📋 Where to Put New Code
-
-| What                | Where                                      |
-| ------------------- | ------------------------------------------ |
-| New screen/page     | `features/feature-name/`                   |
-| New button/input    | `components/form/` or `components/common/` |
-| Shared logic        | `hooks/useYourLogic.ts`                    |
-| Data transformation | `utils/transformers.ts`                    |
-| API endpoints       | `services/api.ts`                          |
-| Global state        | `store/featureSlice.ts`                    |
-| Constants           | `constants/index.ts`                       |
-| Type definitions    | `types/index.ts`                           |
-| Error handling      | `utils/errors.ts`                          |
-| Data formatting     | `utils/formatters.ts`                      |
-
-## 🎓 Learning Path Through Code
-
-### Beginner Path
-
-1. Read `QUICK_START.md`
-2. Look at `src/components/common/` (simple components)
-3. Read `src/features/stock-analysis/StockAnalysisHeader.tsx` (basic component)
-4. Study `src/utils/formatters.ts` (pure functions)
-
-### Intermediate Path
-
-1. Study `src/hooks/useStockFilters.ts` (custom hook)
-2. Read `src/store/stocksSlice.ts` (Redux slice)
-3. Examine `src/features/stock-analysis/StockAnalysis.refactored.tsx` (component composition)
-4. Learn `src/utils/errors.ts` (error handling)
-
-### Advanced Path
-
-1. Study `src/context/AuthContext.tsx` (Context API)
-2. Examine `src/services/api.ts` (API client setup)
-3. Review `src/store/index.ts` (store configuration)
-4. Implement new features using learned patterns
-
-## ✅ Code Quality Checklist
+## Code Quality Checklist
 
 Before committing code:
 
-- [ ] File is in correct location
-- [ ] File follows naming convention
-- [ ] Component has TypeScript types
-- [ ] Functions have JSDoc comments
-- [ ] Error handling is present
-- [ ] No console.log left in code
-- [ ] Uses consistent formatting
-- [ ] Follows established patterns
-- [ ] Props are typed with interfaces
-- [ ] No unused imports
+- [ ] Place the file with the existing responsibility and feature boundaries.
+- [ ] Follow nearby naming and formatting conventions.
+- [ ] Type component props and function boundaries appropriately.
+- [ ] Handle expected errors and loading states.
+- [ ] Remove unused imports and temporary debugging output.
+- [ ] Keep imports consistent with the current project setup.

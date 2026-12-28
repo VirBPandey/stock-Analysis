@@ -27,6 +27,7 @@ From this folder:
 ```powershell
 dotnet restore
 dotnet build StockAnalysisMicroservices.sln
+dotnet test StockAnalysisMicroservices.sln
 .\start-all.ps1
 ```
 
@@ -109,3 +110,35 @@ Stock price update:
 - Portfolio analysis is calculated in PortfolioService, including invested
   amount, current value, unrealized P&L, realized P&L, and P&L percentage.
 - Sold-share P&L is calculated when a sold-share record is created or updated.
+
+## Tests
+
+Automated tests are in `tests/`. Run all tests from this folder with:
+
+```powershell
+dotnet test StockAnalysisMicroservices.sln
+```
+
+Tests must use isolated test data and must not access the local development
+SQLite databases. New service-specific test projects should be added under
+`tests/` and included in `StockAnalysisMicroservices.sln`.
+
+## Copilot backend workflow
+
+Workspace custom agents and prompts are under `../.github/agents/` and
+`../.github/prompts/`; backend-specific instructions are under
+`../.github/instructions/`; shared AI architecture, routing, governance, and
+definition-of-done guidance is under `../docs/ai/`. Use
+`../requirements/REQUIREMENT_TEMPLATE.md` to create tracked requirements in
+`../requirements/`. Start with a `Draft`, resolve open questions, and mark it
+`Ready` before implementation.
+
+Select **`intent-router`** in Copilot Chat to route a request to a focused
+orchestrator. For implementation, use Backend Code Orchestrator; it coordinates
+Backend Code Specialist, Test Specialist, and read-only review specialists.
+Orchestrators coordinate only; implementation/test specialists can edit and
+run commands, while review/security/planning roles are read-only. Instructions
+guide behavior but do not enforce permissions: inspect tool activity and the
+complete diff and approve changes yourself. There is no ADO integration or
+Story Cache configured; requirements are Markdown files. The CI workflow
+restores, builds, and tests this solution on relevant pull requests and pushes.
