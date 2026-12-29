@@ -1,27 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { PortfolioType, StockPosition } from '../types';
-import { portfolioApi } from '../services/portfolio';
-
-// Utility function for consistent date formatting
-const formatDate = (dateString: string | null | undefined): string => {
-  if (!dateString) return 'Not set';
-  try {
-    return new Date(dateString + 'T00:00:00').toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-    });
-  } catch {
-    return 'Invalid Date';
-  }
-};
+import {
+  getBusinessApiErrorMessage,
+  useUpdateStockTargetMutation,
+} from '../services/businessApi';
 
 interface TargetPriceModalProps {
   isOpen: boolean;
   onClose: () => void;
   selectedStock: {stockId: number, stockName: string} | null;
   stockPositions: StockPosition[];
-  onTargetUpdated: () => void;
   portfolioType: PortfolioType;
 }
 
@@ -30,12 +18,11 @@ const TargetPriceModal: React.FC<TargetPriceModalProps> = ({
   onClose,
   selectedStock,
   stockPositions,
-  onTargetUpdated,
   portfolioType
 }) => {
   const [modalTargetPrice, setModalTargetPrice] = useState('');
   const [modalTargetDate, setModalTargetDate] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [updateStockTarget, { isLoading: loading }] = useUpdateStockTargetMutation();
 
   // Update modal fields when selectedStock changes
   useEffect(() => {    
@@ -77,26 +64,19 @@ const TargetPriceModal: React.FC<TargetPriceModalProps> = ({
     }
 
     try {
-      setLoading(true);
       const targetPrice = parseFloat(modalTargetPrice);
-      await portfolioApi.updateStockTarget(
-        selectedStock.stockId,
+      await updateStockTarget({
+        stockId: selectedStock.stockId,
         targetPrice,
-        modalTargetDate,
-        portfolioType
-      );
+        targetDate: modalTargetDate,
+        portfolioType,
+      }).unwrap();
       
       alert(`Target price of ₹${targetPrice} set successfully for ${selectedStock.stockName}!`);
-      
-      // Notify parent component to refresh data
-      onTargetUpdated();
-      
       onClose();
     } catch (error) {
       console.error('Error updating target price:', error);
-      alert('Error updating target price. Please check the console for details.');
-    } finally {
-      setLoading(false);
+      alert(getBusinessApiErrorMessage(error, 'Error updating target price. Please try again.'));
     }
   };
 

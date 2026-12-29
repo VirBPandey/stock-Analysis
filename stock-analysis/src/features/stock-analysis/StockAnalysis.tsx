@@ -1,20 +1,19 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import StockFormModal from '../../components/StockFormModal';
 import EmptyState from '../../components/EmptyState';
 import Loading from '../../components/common/Loading';
 import StockAnalysisHeader from './StockAnalysisHeader';
 import StockFilters from './StockFilters';
 import StockTable from './StockTable';
-import { useAppDispatch, useAppSelector } from '../../hooks/useRedux';
-import { fetchStocks } from '../../store/stocksSlice';
+import { getBusinessApiErrorMessage, useGetStocksQuery } from '../../services/businessApi';
 import { useStockFilters } from '../../hooks/useStockFilters';
 import { useStockActions } from '../../hooks/useStockActions';
 import { useMultipleClickOutside } from './useClickOutside';
 import CurrentPriceModal from '../../components/CurrentPriceModal';
 
 const StockAnalysis: React.FC = () => {
-  const dispatch = useAppDispatch();
-  const { stocks, loading } = useAppSelector((state) => state.stocks);
+  const { data: stocksData, isLoading, isError, error, refetch } = useGetStocksQuery();
+  const stocks = stocksData ?? [];
 
   // ============= Custom Hooks =============
   // Filter state and computed values
@@ -52,12 +51,6 @@ const StockAnalysis: React.FC = () => {
   const [showMultiSelectDropdown, setShowMultiSelectDropdown] = React.useState(false);
   const [showRatingDropdown, setShowRatingDropdown] = React.useState(false);
 
-  // ============= Effects =============
-  // Fetch stocks on component mount
-  useEffect(() => {
-    dispatch(fetchStocks());
-  }, [dispatch]);
-
   // Handle click outside for dropdowns
   useMultipleClickOutside([
     {
@@ -73,8 +66,16 @@ const StockAnalysis: React.FC = () => {
   ]);
 
   // ============= Render States =============
-  if (loading) {
+  if (isLoading) {
     return <Loading message="Loading stocks..." />;
+  }
+  if (isError) {
+    return (
+      <div role="alert">
+        <p>{getBusinessApiErrorMessage(error, 'Failed to load stocks.')}</p>
+        <button onClick={() => refetch()}>Retry</button>
+      </div>
+    );
   }
 
   return (

@@ -61,7 +61,7 @@ export class AppError extends Error {
  * 
  * @example
  * try {
- *   await api.post('/stocks', data);
+ *   await performRequest(data);
  * } catch (error) {
  *   const appError = parseApiError(error);
  *   console.error(appError.toUserMessage());
@@ -156,11 +156,7 @@ export const logError = (
  * Retry logic for failed operations
  * 
  * @example
- * const result = await retryAsync(
- *   () => api.get('/stocks'),
- *   3,
- *   1000
- * );
+ * const result = await retryAsync(() => loadPage(), 3, 1000);
  */
 export const retryAsync = async <T>(
   fn: () => Promise<T>,

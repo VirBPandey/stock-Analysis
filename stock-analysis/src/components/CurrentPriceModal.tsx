@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { stocksApi } from '../services/stocks';
+import {
+  getBusinessApiErrorMessage,
+  useUpdateCurrentPriceMutation,
+} from '../services/businessApi';
 import { Stock } from '../types';
 
 interface CurrentPriceModalProps {
@@ -14,7 +17,7 @@ const CurrentPriceModal: React.FC<CurrentPriceModalProps> = ({
   onSaved,
 }) => {
   const [currentPrice, setCurrentPrice] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [updateCurrentPrice, { isLoading: loading }] = useUpdateCurrentPriceMutation();
 
   useEffect(() => {
     setCurrentPrice(
@@ -36,14 +39,11 @@ const CurrentPriceModal: React.FC<CurrentPriceModalProps> = ({
     }
 
     try {
-      setLoading(true);
-      await stocksApi.updateCurrentPrice(stock.id, price);
+      await updateCurrentPrice({ id: stock.id, currentPrice: price }).unwrap();
       onSaved();
     } catch (error) {
       console.error('Error updating current price:', error);
-      alert('Unable to update the current price.');
-    } finally {
-      setLoading(false);
+      alert(getBusinessApiErrorMessage(error, 'Unable to update the current price.'));
     }
   };
 

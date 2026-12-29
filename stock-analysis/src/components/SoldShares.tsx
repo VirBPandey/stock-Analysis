@@ -1,15 +1,26 @@
-import React, { useState, useEffect } from 'react';
-import { SoldShare, Stock, ProfitLossReport } from '../types';
-import { soldSharesApi } from '../services/soldShares';
-import { stocksApi } from '../services/stocks';
+import React, { useState } from 'react';
+import { SoldShare } from '../types';
+import {
+  getBusinessApiErrorMessage,
+  useCreateSoldShareMutation,
+  useDeleteSoldShareMutation,
+  useGetProfitLossReportQuery,
+  useGetSoldSharesQuery,
+  useGetStocksQuery,
+} from '../services/businessApi';
 import { formatDate } from '../utils/stockUtils';
 import { confirmAction, showError, CONFIRM_MESSAGES } from '../utils/uiUtils';
 import Loading from './common/Loading';
 
 const SoldShares: React.FC = () => {
-  const [soldShares, setSoldShares] = useState<SoldShare[]>([]);
-  const [stocks, setStocks] = useState<Stock[]>([]);
-  const [profitLossReport, setProfitLossReport] = useState<ProfitLossReport | null>(null);
+  const soldSharesQuery = useGetSoldSharesQuery();
+  const stocksQuery = useGetStocksQuery();
+  const profitLossQuery = useGetProfitLossReportQuery();
+  const [createSoldShare, createState] = useCreateSoldShareMutation();
+  const [deleteSoldShare, deleteState] = useDeleteSoldShareMutation();
+  const soldShares = soldSharesQuery.data ?? [];
+  const stocks = stocksQuery.data ?? [];
+  const profitLossReport = profitLossQuery.data;
   const [newSoldShare, setNewSoldShare] = useState<Omit<SoldShare, 'id' | 'profitOrLoss'>>({
     stockId: 0,
     quantity: 0,
@@ -18,48 +29,22 @@ const SoldShares: React.FC = () => {
     purchaseDate: '',
     sellDate: '',
   });
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    fetchSoldShares();
-    fetchStocks();
-    fetchProfitLossReport();
-  }, []);
-
-  const fetchSoldShares = async () => {
-    try {
-      setLoading(true);
-      const response = await soldSharesApi.getAll();
-      setSoldShares(response.data);
-    } catch (error) {
-      console.error('Error fetching sold shares:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchStocks = async () => {
-    try {
-      const response = await stocksApi.getAll();
-      setStocks(response.data);
-    } catch (error) {
-      console.error('Error fetching stocks:', error);
-    }
-  };
-
-  const fetchProfitLossReport = async () => {
-    try {
-      const response = await soldSharesApi.getProfitLossReport();
-      setProfitLossReport(response.data);
-    } catch (error) {
-      console.error('Error fetching profit/loss report:', error);
-    }
-  };
+  const loading =
+    soldSharesQuery.isLoading ||
+    stocksQuery.isLoading ||
+    profitLossQuery.isLoading;
+  const queryError = soldSharesQuery.isError
+    ? getBusinessApiErrorMessage(soldSharesQuery.error, 'Failed to load sold shares.')
+    : stocksQuery.isError
+      ? getBusinessApiErrorMessage(stocksQuery.error, 'Failed to load stocks.')
+      : profitLossQuery.isError
+        ? getBusinessApiErrorMessage(profitLossQuery.error, 'Failed to load the profit/loss report.')
+        : null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await soldSharesApi.create(newSoldShare);
+      await createSoldShare(newSoldShare).unwrap();
       setNewSoldShare({
         stockId: 0,
         quantity: 0,
@@ -68,11 +53,9 @@ const SoldShares: React.FC = () => {
         purchaseDate: '',
         sellDate: '',
       });
-      fetchSoldShares();
-      fetchProfitLossReport();
     } catch (error) {
       console.error('Error creating sold share entry:', error);
-      showError('Error creating sold share entry');
+      showError(getBusinessApiErrorMessage(error, 'Error creating sold share entry'));
     }
   };
 
@@ -80,18 +63,28 @@ const SoldShares: React.FC = () => {
     const confirmed = await confirmAction(CONFIRM_MESSAGES.DELETE_SOLD_SHARE);
     if (confirmed) {
       try {
-        await soldSharesApi.delete(id);
-        fetchSoldShares();
-        fetchProfitLossReport();
+        await deleteSoldShare(id).unwrap();
       } catch (error) {
         console.error('Error deleting sold share entry:', error);
-        showError('Error deleting sold share entry');
+        showError(getBusinessApiErrorMessage(error, 'Error deleting sold share entry'));
       }
     }
   };
 
   if (loading) {
     return <Loading message="Loading sold shares..." />;
+  }
+  if (queryError) {
+    return (
+      <div role="alert">
+        <p>{queryError}</p>
+        <button onClick={() => {
+          soldSharesQuery.refetch();
+          stocksQuery.refetch();
+          profitLossQuery.refetch();
+        }}>Retry</button>
+      </div>
+    );
   }
 
   return (
@@ -175,7 +168,9 @@ const SoldShares: React.FC = () => {
             required
           />
         </div>
-        <button type="submit">Add Sold Share</button>
+        <button type="submit" disabled={createState.isLoading}>
+          {createState.isLoading ? 'Adding...' : 'Add Sold Share'}
+        </button>
       </form>
 
       <div className="sold-shares-list">
@@ -208,7 +203,12 @@ const SoldShares: React.FC = () => {
                     ₹{share.profitOrLoss.toFixed(2)}
                   </td>
                   <td>
-                    <button onClick={() => handleDelete(share.id)}>Delete</button>
+                    <button
+                      onClick={() => handleDelete(share.id)}
+                      disabled={deleteState.isLoading}
+                    >
+                      Delete
+                    </button>
                   </td>
                 </tr>
               ))}
