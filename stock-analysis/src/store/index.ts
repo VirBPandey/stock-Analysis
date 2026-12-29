@@ -1,19 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
-import stocksReducer from './stocksSlice';
-import portfolioReducer from './portfolioSlice';
+import { businessApi } from '../services/businessApi';
 
 export const store = configureStore({
   reducer: {
-    stocks: stocksReducer,
-    portfolio: portfolioReducer,
+    [businessApi.reducerPath]: businessApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware({
-      serializableCheck: {
-        // Ignore these action types
-        ignoredActions: ['stocks/fetchStocks/fulfilled', 'portfolio/fetchPortfolioEntries/fulfilled'],
-      },
-    }),
+    getDefaultMiddleware().concat(businessApi.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

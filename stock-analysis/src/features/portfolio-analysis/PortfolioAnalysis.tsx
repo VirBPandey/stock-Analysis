@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { PortfolioType } from '../../types';
-import { stocksApi } from '../../services/stocks';
+import {
+  getBusinessApiErrorMessage,
+  useDeleteStockMutation,
+} from '../../services/businessApi';
 import usePortfolio from '../../hooks/usePortfolio';
 import { useStockModal } from '../../hooks/useModalManagement';
 import { useStockSectorGroups } from '../../utils/portfolioHelpers';
@@ -11,6 +14,8 @@ import PortfolioHeader from './PortfolioHeader';
 import PortfolioFilters from './PortfolioFilters';
 import PortfolioStockTable from './PortfolioStockTable';
 import { useMultipleClickOutside } from '../stock-analysis';
+import ErrorState from '../portfolio/ErrorState';
+import Loading from '../../components/common/Loading';
 import {
   usePortfolioMetrics,
   usePortfolioStocks,
@@ -28,9 +33,10 @@ const PortfolioAnalysis: React.FC = () => {
   
   // Modal management
   const { isModalOpen, editingStock, openModal, closeModal } = useStockModal();
+  const [deleteStock] = useDeleteStockMutation();
 
   // Get portfolio data
-  const { stockPositions, stocks, refreshData } =
+  const { stockPositions, stocks, loading, error, refreshData } =
     usePortfolio(portfolioType);
 
   // Derived data using custom hooks
@@ -57,21 +63,27 @@ const PortfolioAnalysis: React.FC = () => {
 
   // Event handlers
   const handleStockSaved = () => {
-    refreshData();
+    closeModal();
   };
 
   const handleDelete = async (id: number) => {
     const confirmed = await confirmAction(CONFIRM_MESSAGES.DELETE_STOCK_WITH_PORTFOLIO);
     if (confirmed) {
       try {
-        await stocksApi.delete(id);
-        refreshData();
+        await deleteStock(id).unwrap();
       } catch (error) {
         console.error('Error deleting stock:', error);
-        showError('Error deleting stock');
+        showError(getBusinessApiErrorMessage(error, 'Error deleting stock'));
       }
     }
   };
+
+  if (loading) {
+    return <Loading message="Loading portfolio analysis..." />;
+  }
+  if (error) {
+    return <ErrorState message={error} onRetry={refreshData} />;
+  }
 
   return (
     <div className="portfolio-analysis">

@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Stock } from '../types';
-import { useAppDispatch } from '../hooks/useRedux';
-import { createStock, updateStock } from '../store/stocksSlice';
+import {
+  getBusinessApiErrorMessage,
+  useCreateStockMutation,
+  useUpdateStockMutation,
+} from '../services/businessApi';
 
 interface StockFormModalProps {
   isOpen: boolean;
@@ -35,9 +38,10 @@ const StockFormModal: React.FC<StockFormModalProps> = ({
     analystRating: 'hold',    
     currentPrice: 0,
   });
-  const [loading, setLoading] = useState(false);
   const [showSectorDropdown, setShowSectorDropdown] = useState(false);
-  const dispatch = useAppDispatch();
+  const [createStock, createState] = useCreateStockMutation();
+  const [updateStock, updateState] = useUpdateStockMutation();
+  const loading = createState.isLoading || updateState.isLoading;
 
   // Initialize form data when modal opens or editing stock changes
   useEffect(() => {
@@ -94,27 +98,26 @@ const StockFormModal: React.FC<StockFormModalProps> = ({
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    
     try {
       if (editingStock) {
         // Update existing stock
-        await dispatch(updateStock({ 
+        await updateStock({
           id: editingStock.id, 
           data: { ...formData, id: editingStock.id } 
-        })).unwrap();
+        }).unwrap();
       } else {
         // Create new stock
-        await dispatch(createStock(formData)).unwrap();
+        await createStock(formData).unwrap();
       }
       
       onStockSaved();
       onClose();
     } catch (error) {
       console.error('Error saving stock:', error);
-      alert(editingStock ? 'Error updating stock' : 'Error creating stock');
-    } finally {
-      setLoading(false);
+      alert(getBusinessApiErrorMessage(
+        error,
+        editingStock ? 'Error updating stock' : 'Error creating stock'
+      ));
     }
   };
 

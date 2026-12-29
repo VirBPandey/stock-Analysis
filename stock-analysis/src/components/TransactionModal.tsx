@@ -1,18 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import {
   PortfolioType,
+  PortfolioEntry,
   Stock,
   StockPosition,
   Transaction,
 } from '../types';
-import { portfolioApi } from '../services/portfolio';
+import {
+  getBusinessApiErrorMessage,
+  useCreatePortfolioEntryMutation,
+} from '../services/businessApi';
 
 interface TransactionModalProps {
   isOpen: boolean;
   onClose: () => void;
   stocks: Stock[];
   stockPositions: StockPosition[];
-  onTransactionAdded: () => void;
   initialType?: 'buy' | 'sell';
   initialStockId?: number;
   initialPortfolioType?: PortfolioType;
@@ -23,7 +26,6 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
   onClose,
   stocks,
   stockPositions,
-  onTransactionAdded,
   initialType = 'buy',
   initialStockId = 0,
   initialPortfolioType = 'long_term',
@@ -37,7 +39,12 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
     portfolioType: initialPortfolioType,
     expectedReturnPercentage: 0,
   });
-  const [loading, setLoading] = useState(false);
+  const [createPortfolioEntry, { isLoading: loading }] = useCreatePortfolioEntryMutation();
+  const handleClose = useCallback(() => {
+    if (!loading) {
+      onClose();
+    }
+  }, [loading, onClose]);
 
   // Reset form when modal opens/closes or initial values change
   useEffect(() => {
@@ -64,14 +71,12 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
 
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     try {
-      setLoading(true);
-      
       // Validate input data
       if (!transaction.stockId || transaction.quantity <= 0 || transaction.price <= 0 || !transaction.date) {
         alert('Please fill in all required fields with valid values');
@@ -88,7 +93,10 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
       }
 
       // Create portfolio entry
-      const portfolioEntry: any = {
+      const portfolioEntry: Omit<PortfolioEntry, 'id'> & {
+        purchasePrice: number;
+        purchaseDate: string;
+      } = {
         stockId: transaction.stockId,
         quantity: transaction.quantity,
         price: transaction.price,
@@ -99,28 +107,25 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
         portfolioType: transaction.portfolioType,
         expectedReturnPercentage:
           transaction.portfolioType === 'short_term'
-            ? transaction.expectedReturnPercentage
+            ? transaction.expectedReturnPercentage ?? 0
             : 0,
         targetPrice: 0,
         targetDate: new Date().toISOString().split('T')[0],
       };
       
       console.log('Sending transaction to API:', portfolioEntry);
-      await portfolioApi.create(portfolioEntry);
+      await createPortfolioEntry(portfolioEntry).unwrap();
       
       // Success feedback
       const stockName = stocks.find(s => s.id === transaction.stockId)?.name || 'Unknown Stock';
       alert(`✅ ${transaction.type === 'buy' ? 'Buy' : 'Sell'} transaction added successfully!\n${stockName}: ${transaction.quantity} shares @ ₹${transaction.price.toFixed(2)}`);
       
-      // Notify parent and close modal
-      onTransactionAdded();
+      // Close the modal after the cache-invalidating mutation succeeds.
       handleClose();
       
     } catch (error) {
       console.error('Error creating transaction:', error);
-      alert('❌ Error creating transaction. Please try again.');
-    } finally {
-      setLoading(false);
+      alert(`❌ ${getBusinessApiErrorMessage(error, 'Error creating transaction. Please try again.')}`);
     }
   };
 
@@ -129,12 +134,6 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
       ...prev,
       [field]: value
     }));
-  };
-
-  const handleClose = () => {
-    if (!loading) {
-      onClose();
-    }
   };
 
   const getSelectedStock = () => {

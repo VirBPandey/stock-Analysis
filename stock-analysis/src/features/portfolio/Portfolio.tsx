@@ -55,14 +55,6 @@ const Portfolio: React.FC = () => {
     }
   };
 
-  const handleTransactionAdded = () => {
-    refreshData();
-  };
-
-  const handleTargetUpdated = () => {
-    refreshData();
-  };
-
   // Error state
   if (error) {
     return <ErrorState message={error} onRetry={refreshData} />;
@@ -119,7 +111,6 @@ const Portfolio: React.FC = () => {
         onClose={closeTargetModal}
         selectedStock={selectedStock}
         stockPositions={stockPositions}
-        onTargetUpdated={handleTargetUpdated}
         portfolioType={portfolioType}
       />
 
@@ -128,7 +119,6 @@ const Portfolio: React.FC = () => {
         onClose={closeTransactionModal}
         stocks={stocks}
         stockPositions={stockPositions}
-        onTransactionAdded={handleTransactionAdded}
         initialType={transactionType}
         initialStockId={selectedStockId}
         initialPortfolioType={portfolioType}

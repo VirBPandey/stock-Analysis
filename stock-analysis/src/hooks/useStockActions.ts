@@ -7,8 +7,7 @@
 
 import { useCallback, useState } from 'react';
 import { Stock } from '../types';
-import { useAppDispatch } from './useRedux';
-import { fetchStocks, deleteStock } from '../store/stocksSlice';
+import { getBusinessApiErrorMessage, useDeleteStockMutation } from '../services/businessApi';
 import { confirmAction, showError, CONFIRM_MESSAGES } from '../utils/uiUtils';
 
 interface UseStockActionsReturn {
@@ -37,7 +36,7 @@ interface UseStockActionsReturn {
  * const { handleAddStock, handleDelete, isModalOpen } = useStockActions();
  */
 export const useStockActions = (): UseStockActionsReturn => {
-  const dispatch = useAppDispatch();
+  const [deleteStock] = useDeleteStockMutation();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStock, setEditingStock] = useState<Stock | null>(null);
   const [priceStock, setPriceStock] = useState<Stock | null>(null);
@@ -67,12 +66,11 @@ export const useStockActions = (): UseStockActionsReturn => {
   }, []);
 
   /**
-   * Refresh stocks list after save
+   * Close the editor after the mutation invalidates the stock cache.
    */
   const handleStockSaved = useCallback(() => {
-    dispatch(fetchStocks());
     handleCloseModal();
-  }, [dispatch]);
+  }, [handleCloseModal]);
 
   const handleOpenPriceModal = useCallback((stock: Stock) => {
     setPriceStock(stock);
@@ -83,9 +81,8 @@ export const useStockActions = (): UseStockActionsReturn => {
   }, []);
 
   const handlePriceSaved = useCallback(() => {
-    dispatch(fetchStocks());
     handleClosePriceModal();
-  }, [dispatch, handleClosePriceModal]);
+  }, [handleClosePriceModal]);
 
   /**
    * Delete stock with confirmation
@@ -95,14 +92,14 @@ export const useStockActions = (): UseStockActionsReturn => {
       const confirmed = await confirmAction(CONFIRM_MESSAGES.DELETE_STOCK);
       if (confirmed) {
         try {
-          await dispatch(deleteStock(id)).unwrap();
+          await deleteStock(id).unwrap();
         } catch (error) {
           console.error('Error deleting stock:', error);
-          showError('Error deleting stock');
+          showError(getBusinessApiErrorMessage(error, 'Error deleting stock'));
         }
       }
     },
-    [dispatch]
+    [deleteStock]
   );
 
   return {

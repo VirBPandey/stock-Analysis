@@ -1,31 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { PortfolioEntry } from '../types';
-import { portfolioApi } from '../services/portfolio';
+import React, { useMemo, useState } from 'react';
+import { getBusinessApiErrorMessage, useGetNearTargetQuery } from '../services/businessApi';
 import { formatDate } from '../utils/stockUtils';
 import Loading from './common/Loading';
 
 const NearTargetShares: React.FC = () => {
-  const [nearTargetEntries, setNearTargetEntries] = useState<PortfolioEntry[]>([]);
-  const [loading, setLoading] = useState(false);
+  const { data: nearTargetData, isLoading, isError, error, refetch } = useGetNearTargetQuery();
   const [daysThreshold, setDaysThreshold] = useState(30); // Default to 30 days
 
-  useEffect(() => {
-    console.log('NearTargetShares component mounted, fetching data...');
-    fetchNearTargetEntries();
-  }, [daysThreshold]);
-
-  const fetchNearTargetEntries = async () => {
-    try {
-      setLoading(true);
-      const response = await portfolioApi.getNearTarget();
-      console.log('Near target API response:', response);
-      
-      // Ensure we have an array
-      const nearTargetData = Array.isArray(response.data) ? response.data : 
-                            Array.isArray(response) ? response : [];
-      
-      // Filter by custom days threshold
-      const filteredEntries = nearTargetData.filter(entry => {
+  const nearTargetEntries = useMemo(() => (nearTargetData ?? []).filter(entry => {
         if (!entry.targetDate) return false;
         
         const targetDate = new Date(entry.targetDate);
@@ -36,16 +18,7 @@ const NearTargetShares: React.FC = () => {
         const now = new Date();
         const thresholdDate = new Date(now.getTime() + daysThreshold * 24 * 60 * 60 * 1000);
         return targetDate <= thresholdDate;
-      });
-      
-      setNearTargetEntries(filteredEntries);
-    } catch (error) {
-      console.error('Error fetching near target entries:', error);
-      setNearTargetEntries([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+      }), [nearTargetData, daysThreshold]);
 
   const getUrgencyClass = (daysRemaining: number): string => {
     if (daysRemaining <= 3) return 'critical';
@@ -61,8 +34,16 @@ const NearTargetShares: React.FC = () => {
     return '🟢';
   };
 
-  if (loading) {
+  if (isLoading) {
     return <Loading message="Loading near target shares..." />;
+  }
+  if (isError) {
+    return (
+      <div role="alert">
+        <p>{getBusinessApiErrorMessage(error, 'Failed to load near target shares.')}</p>
+        <button onClick={() => refetch()}>Retry</button>
+      </div>
+    );
   }
 
   return (

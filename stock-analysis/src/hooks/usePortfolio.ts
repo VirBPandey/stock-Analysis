@@ -1,147 +1,94 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
   PortfolioEntry,
-  PortfolioTrigger,
   PortfolioType,
   Stock,
   StockPosition,
 } from '../types';
-import { portfolioApi } from '../services/portfolio';
-import { stocksApi } from '../services/stocks';
+import {
+  getBusinessApiErrorMessage,
+  useDeletePortfolioEntryMutation,
+  useGetPortfolioQuery,
+  useGetPortfolioTriggersQuery,
+  useGetStocksQuery,
+} from '../services/businessApi';
 import { groupPortfolioByStock } from '../utils/portfolioUtils';
 import { confirmAction, showError, CONFIRM_MESSAGES } from '../utils/uiUtils';
+
+const EMPTY_PORTFOLIO: PortfolioEntry[] = [];
+const EMPTY_STOCKS: Stock[] = [];
 
 export const usePortfolio = (
   portfolioType: PortfolioType = 'long_term'
 ) => {
-  const [portfolio, setPortfolio] = useState<PortfolioEntry[]>([]);
-  const [stockPositions, setStockPositions] = useState<StockPosition[]>([]);
-  const [stocks, setStocks] = useState<Stock[]>([]);
-  const [triggers, setTriggers] = useState<PortfolioTrigger[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const portfolioQuery = useGetPortfolioQuery(portfolioType);
+  const stocksQuery = useGetStocksQuery();
+  const triggersQuery = useGetPortfolioTriggersQuery(portfolioType, {
+    skip: portfolioType !== 'short_term',
+  });
+  const [deletePortfolioEntry] = useDeletePortfolioEntryMutation();
 
-  // Fetch portfolio data
-  const fetchPortfolio = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await portfolioApi.getAll(portfolioType);
-      console.log('Portfolio API response:', response);
-      
-      // Ensure we have an array
-      const portfolioData = Array.isArray(response.data) ? response.data : 
-                           Array.isArray(response) ? response : [];
-      
-      setPortfolio(portfolioData);
-    } catch (error) {
-      console.error('Error fetching portfolio:', error);
-      setError('Failed to fetch portfolio data');
-      setPortfolio([]); // Set empty array on error
-    } finally {
-      setLoading(false);
-    }
-  }, [portfolioType]);
+  const portfolio = portfolioQuery.data ?? EMPTY_PORTFOLIO;
+  const stocks = stocksQuery.data ?? EMPTY_STOCKS;
+  const triggers = portfolioType === 'short_term'
+    ? triggersQuery.data ?? []
+    : [];
+  const refetchPortfolio = portfolioQuery.refetch;
+  const refetchStocks = stocksQuery.refetch;
+  const refetchTriggers = triggersQuery.refetch;
 
-  const fetchTriggers = useCallback(async () => {
-    if (portfolioType !== 'short_term') {
-      setTriggers([]);
-      return;
-    }
-
-    try {
-      const response = await portfolioApi.getTriggers(portfolioType);
-      setTriggers(Array.isArray(response.data) ? response.data : []);
-    } catch (error) {
-      console.error('Error fetching short-term triggers:', error);
-      setTriggers([]);
-    }
-  }, [portfolioType]);
-
-  // Fetch stocks data
-  const fetchStocks = useCallback(async () => {
-    try {
-      console.log('Fetching stocks...');
-      const response = await stocksApi.getAll();
-      console.log('Stocks API response:', response);
-      
-      // Ensure we have an array
-      const stocksData = Array.isArray(response.data) ? response.data : 
-                        Array.isArray(response) ? response : [];
-      
-      setStocks(stocksData);
-    } catch (error) {
-      console.error('Error fetching stocks:', error);
-      setError('Failed to fetch stocks data');
-      setStocks([]); // Set empty array on error
-    }
-  }, []);
-
-  // Delete transaction
-  const deleteTransaction = useCallback(async (id: number) => {
-    const confirmed = await confirmAction(CONFIRM_MESSAGES.DELETE_TRANSACTION);
-    if (confirmed) {
-      try {
-        await portfolioApi.delete(id);
-        await fetchPortfolio(); // Refresh data
-        return true;
-      } catch (error) {
-        console.error('Error deleting transaction:', error);
-        setError('Error deleting transaction');
-        return false;
-      }
-    }
-    return false;
-  }, [fetchPortfolio]);
-
-  // Refresh all data
-  const refreshData = useCallback(async () => {
-    await Promise.all([
-      fetchPortfolio(),
-      fetchStocks(),
-      fetchTriggers(),
-    ]);
-  }, [fetchPortfolio, fetchStocks, fetchTriggers]);
-
-  // Group portfolio entries into stock positions when portfolio changes
-  // Also merge in stock data to populate stock names and details
-  useEffect(() => {
-    console.log('Portfolio state changed:', portfolio);
-    console.log('Available stocks:', stocks);
-    
-    if (portfolio && Array.isArray(portfolio)) {
-      // First, enrich portfolio entries with stock data
-      const enrichedPortfolio = portfolio.map(entry => ({
-        ...entry,
-        stock: entry.stock || stocks.find(s => s.id === entry.stockId)
-      }));
-      
-      const positions = groupPortfolioByStock(enrichedPortfolio);
-      console.log('Grouped positions:', positions);
-      setStockPositions(positions);
-    } else {
-      setStockPositions([]);
-    }
+  const stockPositions = useMemo<StockPosition[]>(() => {
+    const enrichedPortfolio = portfolio.map((entry) => ({
+      ...entry,
+      stock: entry.stock || stocks.find((stock) => stock.id === entry.stockId),
+    }));
+    return groupPortfolioByStock(enrichedPortfolio);
   }, [portfolio, stocks]);
 
-  // Initial data fetch
-  useEffect(() => {
-    console.log('Portfolio hook initialized, fetching data...');
-    refreshData();
-  }, [refreshData]);
+  const error = portfolioQuery.isError
+    ? getBusinessApiErrorMessage(portfolioQuery.error, 'Failed to fetch portfolio data')
+    : stocksQuery.isError
+      ? getBusinessApiErrorMessage(stocksQuery.error, 'Failed to fetch stocks data')
+      : portfolioType === 'short_term' && triggersQuery.isError
+        ? getBusinessApiErrorMessage(triggersQuery.error, 'Failed to fetch portfolio triggers')
+        : null;
+
+  const loading =
+    portfolioQuery.isLoading ||
+    stocksQuery.isLoading ||
+    (portfolioType === 'short_term' && triggersQuery.isLoading);
+
+  const deleteTransaction = useCallback(async (id: number) => {
+    const confirmed = await confirmAction(CONFIRM_MESSAGES.DELETE_TRANSACTION);
+    if (!confirmed) return false;
+
+    try {
+      await deletePortfolioEntry(id).unwrap();
+      return true;
+    } catch (deleteError) {
+      console.error('Error deleting transaction:', deleteError);
+      showError(getBusinessApiErrorMessage(deleteError, 'Error deleting transaction'));
+      return false;
+    }
+  }, [deletePortfolioEntry]);
+
+  const refreshData = useCallback(async () => {
+    await Promise.all([
+      refetchPortfolio(),
+      refetchStocks(),
+      ...(portfolioType === 'short_term' ? [refetchTriggers()] : []),
+    ]);
+  }, [refetchPortfolio, refetchStocks, refetchTriggers, portfolioType]);
 
   return {
-    // State
     portfolio,
     stockPositions,
     stocks,
     triggers,
     loading,
     error,
-    
-    // Actions
-    fetchPortfolio,
-    fetchStocks,
+    fetchPortfolio: refetchPortfolio,
+    fetchStocks: refetchStocks,
     deleteTransaction,
     refreshData,
   };
