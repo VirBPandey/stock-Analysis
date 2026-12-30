@@ -1,3 +1,16 @@
+export type ShareholdingCategory =
+  | 'Promoters'
+  | 'FII'
+  | 'DII'
+  | 'Mutual Funds'
+  | 'Public/Retail'
+  | 'Others';
+
+export interface ShareholdingEntry {
+  category: ShareholdingCategory;
+  percentage: number;
+}
+
 export interface Stock {
   id: number;
   name: string;
