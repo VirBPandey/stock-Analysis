@@ -1,5 +1,6 @@
 import React from 'react';
 import { Stock } from '../../types';
+import { parseShareholdingPattern, SHAREHOLDING_CATEGORIES } from '../../utils/shareholdingUtils';
 import { 
   calculateHealthScore, 
   getRatioClass, 
@@ -23,6 +24,8 @@ const StockTableRow: React.FC<StockTableRowProps> = ({
 }) => {
   const healthStatus = calculateHealthScore(stock);
   const hasTarget = stock.targetPrice > 0 && stock.targetDate;
+  const shareholdingEntries = parseShareholdingPattern(stock.shareholdingPattern);
+  const shareholdingColors = ['#4f46e5', '#0ea5e9', '#14b8a6', '#f59e0b', '#ec4899', '#64748b'];
 
   return (
     <tr
@@ -32,9 +35,29 @@ const StockTableRow: React.FC<StockTableRowProps> = ({
       <td className="stock-name-cell">
         <div className="stock-name">{stock.name}</div>
         {stock.shareholdingPattern && (
-          <div className="shareholding-hint">
-            {truncateText(stock.shareholdingPattern, 50)}
-          </div>
+          shareholdingEntries ? (
+            <div className="shareholding-row-summary">
+              <div className="shareholding-mini-bar" aria-label="Shareholding breakdown">
+                {shareholdingEntries.map(entry => (
+                  entry.percentage > 0 && (
+                    <span
+                      key={entry.category}
+                      title={`${entry.category}: ${entry.percentage}%`}
+                      style={{
+                        width: `${entry.percentage}%`,
+                        backgroundColor: shareholdingColors[SHAREHOLDING_CATEGORIES.indexOf(entry.category)],
+                      }}
+                    />
+                  )
+                ))}
+              </div>
+
+            </div>
+          ) : (
+            <div className="shareholding-hint">
+              {truncateText(stock.shareholdingPattern, 50)}
+            </div>
+          )
         )}
       </td>
       

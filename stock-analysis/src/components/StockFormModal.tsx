@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Stock } from '../types';
+import ShareholdingPatternInput from './ShareholdingPatternInput';
 import {
   getBusinessApiErrorMessage,
   useCreateStockMutation,
@@ -39,12 +40,14 @@ const StockFormModal: React.FC<StockFormModalProps> = ({
     currentPrice: 0,
   });
   const [showSectorDropdown, setShowSectorDropdown] = useState(false);
+  const [shareholdingValid, setShareholdingValid] = useState(true);
   const [createStock, createState] = useCreateStockMutation();
   const [updateStock, updateState] = useUpdateStockMutation();
   const loading = createState.isLoading || updateState.isLoading;
 
   // Initialize form data when modal opens or editing stock changes
   useEffect(() => {
+    setShareholdingValid(true);
     if (editingStock) {
       setFormData({
         name: editingStock.name,
@@ -98,6 +101,7 @@ const StockFormModal: React.FC<StockFormModalProps> = ({
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!shareholdingValid) return;
     try {
       if (editingStock) {
         // Update existing stock
@@ -306,13 +310,10 @@ const StockFormModal: React.FC<StockFormModalProps> = ({
               />
 
               {/* Shareholding Pattern */}
-              <input
-                type="text"
-                placeholder="Shareholding Pattern"
-                title="Shareholding Pattern: Ownership distribution (e.g., '45% Promoters, 25% FII, 20% DII, 10% Retail')"
+              <ShareholdingPatternInput
                 value={formData.shareholdingPattern}
-                onChange={(e) => handleInputChange('shareholdingPattern', e.target.value)}
-                style={{ gridColumn: '1 / span 2', fontSize: '0.85em' }}
+                onChange={value => handleInputChange('shareholdingPattern', value)}
+                onValidityChange={setShareholdingValid}
               />
 
               {/* Valuation & Market Data */}
@@ -387,7 +388,7 @@ const StockFormModal: React.FC<StockFormModalProps> = ({
               <button 
                 type="submit" 
                 className="primary-btn"
-                disabled={loading || !formData.name.trim()}
+                disabled={loading || !formData.name.trim() || !shareholdingValid}
               >
                 {loading ? '💾 Saving...' : (editingStock ? '💾 Update Stock' : '➕ Add Stock')}
               </button>

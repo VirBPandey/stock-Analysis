@@ -3593,7 +3593,136 @@ html {
   box-shadow: 0 3px 8px rgba(0,0,0,0.12);
 }
 
+.shareholding-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
 
+.shareholding-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.shareholding-total.valid { color: #15803d; }
+.shareholding-total.invalid { color: #b91c1c; }
+
+.shareholding-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.shareholding-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.shareholding-percent-input {
+  display: flex;
+  align-items: center;
+}
+
+.shareholding-percent-input input {
+  min-width: 0;
+  width: 100%;
+  border-radius: 6px 0 0 6px !important;
+  font-size: 13px !important;
+}
+
+.shareholding-percent-input span {
+  padding: 7px 8px;
+  border: 1px solid #cbd5e1;
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  background: #fff;
+}
+
+.shareholding-preview {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.shareholding-bar,
+.shareholding-mini-bar {
+  display: flex;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e2e8f0;
+}
+
+.shareholding-bar span,
+.shareholding-mini-bar span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+}
+
+.shareholding-summary {
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.shareholding-summary td {
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.shareholding-summary td:last-child {
+  text-align: right;
+  font-weight: 700;
+}
+
+.shareholding-color {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+
+.shareholding-validation {
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.shareholding-fallback summary {
+  cursor: pointer;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.shareholding-fallback textarea {
+  width: 100%;
+  margin-top: 6px;
+  resize: vertical;
+  font-size: 12px;
+}
+
+.shareholding-row-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  max-width: 220px;
+}
+
+.shareholding-mini-bar {
+  height: 8px;
+}
 
 .price-col {
   width: 100px;
@@ -3724,6 +3853,14 @@ html {
   
   .shareholding-hint {
     font-size: 9px;
+  }
+
+  .shareholding-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shareholding-preview {
+    grid-template-columns: 1fr;
   }
 }
 
